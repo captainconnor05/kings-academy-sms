@@ -49,13 +49,6 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
     csrf.init_app(app)
 
-    with app.app_context():
-        try:
-            db.create_all()
-            _bootstrap_admin(app)
-        except Exception:
-            app.logger.exception("Database initialisation failed; check DATABASE_URL")
-
     from app.models import User
 
     @login_manager.user_loader
@@ -86,6 +79,13 @@ def create_app(config_class=Config):
         content_bp,
     ):
         app.register_blueprint(blueprint)
+
+    with app.app_context():
+        try:
+            db.create_all()
+            _bootstrap_admin(app)
+        except Exception:
+            app.logger.exception("Database initialisation failed; check DATABASE_URL")
 
     @app.template_global()
     def page_url(page):
