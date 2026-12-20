@@ -1,38 +1,89 @@
 import os
 import secrets
+import shutil
+import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
-INSTANCE_DIR = BASE_DIR / "instance"
-try:
-    INSTANCE_DIR.mkdir(exist_ok=True)
-except OSError:
-    pass
+LOCAL_INSTANCE_DIR = BASE_DIR / "instance"
+
+
+def _writable_dir() -> Path:
+    """Pick a directory the app can actually write to (serverless-safe)."""
+    for candidate in (
+        LOCAL_INSTANCE_DIR,
+        Path(tempfile.gettempdir()) / "kings-academy",
+    ):
+        try:
+            candidate.mkdir(parents=True, exist_ok=True)
+            probe = candidate / ".write_test"
+            probe.write_text("ok", encoding="utf-8")
+            probe.unlink()
+            return candidate
+        except OSError:
+            continue
+    return Path(tempfile.gettempdir())
+
+
+INSTANCE_DIR = _writable_dir()
+
+
+def _restore_instance_files() -> None:
+    """Copy bundled data into writable storage on read-only deployments."""
+    if INSTANCE_DIR == LOCAL_INSTANCE_DIR:
+        return
+    for name in ("school.db", "school_settings.json", "secret_key"):
+        source = LOCAL_INSTANCE_DIR / name
+        destination = INSTANCE_DIR / name
+        if source.exists() and not destination.exists():
+            try:
+                shutil.copy2(source, destination)
+            except OSError:
+                pass
+
+
+_restore_instance_files()
 
 load_dotenv(BASE_DIR / ".env")
 
 
 def _secret_key() -> str:
-    """Use the env value, or a generated key persisted for local development."""
+    """Use the env value, or a generated key persisted when possible."""
     env_key = os.environ.get("SECRET_KEY")
     if env_key:
         return env_key
     key_file = INSTANCE_DIR / "secret_key"
     if key_file.exists():
-        return key_file.read_text(encoding="utf-8").strip()
+        try:
+            return key_file.read_text(encoding="utf-8").strip()
+        except OSError:
+            pass
     key = secrets.token_hex(32)
-    key_file.write_text(key, encoding="utf-8")
+    try:
+        key_file.write_text(key, encoding="utf-8")
+    except OSError:
+        pass
     return key
 
 
+def _database_uri() -> str:
+    url = os.environ.get("DATABASE_URL", "").strip()
+    if url:
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
+    return f"sqlite:///{(INSTANCE_DIR / 'school.db').as_posix()}"
+
+
 class Config:
+    INSTANCE_DIR = INSTANCE_DIR
     SECRET_KEY = _secret_key()
 
-    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL") or (
-        f"sqlite:///{(INSTANCE_DIR / 'school.db').as_posix()}"
-    )
+    SQLALCHEMY_DATABASE_URI = _database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 

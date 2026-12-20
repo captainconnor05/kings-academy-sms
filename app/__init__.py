@@ -3,9 +3,9 @@ import os
 from datetime import date
 
 import click
-from flask import Flask, render_template
+from flask import Flask, current_app, render_template
 
-from config import Config
+from config import Config, INSTANCE_DIR
 
 from app.extensions import csrf, db, login_manager
 
@@ -13,10 +13,32 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
 
 
+def _bootstrap_admin(app):
+    from app.models import User
+
+    if User.query.count():
+        return
+    email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+    password = os.environ.get("ADMIN_PASSWORD", "")
+    if not email or not password:
+        app.logger.warning("No users exist. Set ADMIN_EMAIL and ADMIN_PASSWORD to create one.")
+        return
+    admin = User(
+        name=os.environ.get("ADMIN_NAME", "Administrator"),
+        email=email,
+        role="admin",
+    )
+    admin.set_password(password)
+    db.session.add(admin)
+    db.session.commit()
+    app.logger.info("Created initial admin account for %s", email)
+
+
 def create_app(config_class=Config):
     base_dir = os.path.abspath(os.path.dirname(__file__))
     app = Flask(
         __name__,
+        instance_path=str(INSTANCE_DIR),
         instance_relative_config=False,
         template_folder=os.path.join(base_dir, "templates"),
         static_folder=os.path.join(base_dir, "static"),
@@ -26,6 +48,13 @@ def create_app(config_class=Config):
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
+
+    with app.app_context():
+        try:
+            db.create_all()
+            _bootstrap_admin(app)
+        except Exception:
+            app.logger.exception("Database initialisation failed; check DATABASE_URL")
 
     from app.models import User
 
@@ -93,7 +122,8 @@ def create_app(config_class=Config):
             from app.models import Term
 
             current_term = Term.query.filter_by(current=True).first()
-        except Exception:  # database not ready yet (e.g. first request)
+        except Exception:
+            current_app.logger.exception("Could not load the current term")
             current_term = None
 
         from app.site_settings import load_settings
@@ -124,6 +154,7 @@ def create_app(config_class=Config):
     @app.errorhandler(500)
     def server_error(error):
         db.session.rollback()
+        current_app.logger.exception("Unhandled server error: %s", error)
         return render_template("errors/500.html"), 500
 
     @app.cli.command("init-db")
