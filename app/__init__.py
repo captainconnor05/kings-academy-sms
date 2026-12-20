@@ -155,7 +155,8 @@ def create_app(config_class=Config):
     def server_error(error):
         db.session.rollback()
         current_app.logger.exception("Unhandled server error: %s", error)
-        return render_template("errors/500.html"), 500
+        detail = repr(getattr(error, "original_exception", error))
+        return render_template("errors/500.html", error_detail=detail), 500
 
     @app.cli.command("init-db")
     def init_db_command():
