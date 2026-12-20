@@ -70,13 +70,29 @@ def _secret_key() -> str:
 
 def _database_uri() -> str:
     url = os.environ.get("DATABASE_URL", "").strip()
-    if url:
-        if url.startswith("postgres://"):
-            return "postgresql+psycopg://" + url[len("postgres://") :]
-        if url.startswith("postgresql://"):
-            return "postgresql+psycopg://" + url[len("postgresql://") :]
-        return url
-    return f"sqlite:///{(INSTANCE_DIR / 'school.db').as_posix()}"
+    if not url:
+        return f"sqlite:///{(INSTANCE_DIR / 'school.db').as_posix()}"
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    if url.startswith("sqlite:///"):
+        raw = url[len("sqlite:///") :]
+        if raw.startswith(":memory:"):
+            return url
+        source = Path(raw)
+        if not source.is_absolute():
+            source = BASE_DIR / source
+        if INSTANCE_DIR == LOCAL_INSTANCE_DIR:
+            return f"sqlite:///{source.as_posix()}"
+        destination = INSTANCE_DIR / source.name
+        if not destination.exists() and source.exists():
+            try:
+                shutil.copy2(source, destination)
+            except OSError:
+                pass
+        return f"sqlite:///{destination.as_posix()}"
+    return url
 
 
 class Config:
