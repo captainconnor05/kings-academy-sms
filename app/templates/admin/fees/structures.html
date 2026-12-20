@@ -1,0 +1,94 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Fee structures — {{ school.name }}{% endblock %}
+{% block page_title %}Fee structures{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Fee structures</h1>
+    <p>{{ term.label if term else 'All terms' }} · {{ structures|length }} structure(s)</p>
+  </div>
+  {% if current_user.can_manage %}
+    <a class="btn btn-brand" href="{{ url_for('fees.structure_create') }}"><i class="bi bi-plus-lg me-1"></i>Add fee structure</a>
+  {% endif %}
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-sm-6 col-lg-4">
+      <label class="form-label">Term</label>
+      <select class="form-select" name="term_id">
+        <option value="">All terms</option>
+        {% for item in terms %}
+          <option value="{{ item.id }}" {{ 'selected' if term and item.id == term.id }}>{{ item.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <button class="btn btn-brand w-100" type="submit">Filter</button>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <a class="btn btn-outline-secondary w-100" href="{{ url_for('fees.structures') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  {% if structures %}
+    <div class="table-responsive">
+      <table class="table table-clean align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Term</th>
+            <th class="text-end">Tuition</th>
+            <th class="text-end">Feeding</th>
+            <th class="text-end">Transport</th>
+            <th class="text-end">Other</th>
+            <th>Extra charges</th>
+            <th class="text-end">Total</th>
+            {% if current_user.can_manage %}<th class="text-end">Actions</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for structure in structures %}
+            <tr>
+              <td><strong>{{ structure.school_class.name }}</strong><br><small class="text-muted">{{ structure.school_class.level }}</small></td>
+              <td>{{ structure.term.label }}</td>
+              <td class="text-end">{{ structure.tuition | money }}</td>
+              <td class="text-end">{{ structure.feeding | money }}</td>
+              <td class="text-end">{{ structure.transport | money }}</td>
+              <td class="text-end">{{ structure.other | money }}</td>
+              <td>
+                {% if structure.items %}
+                  {% for item in structure.items %}
+                    <div class="small d-flex justify-content-between gap-3"><span>{{ item.name }}</span><span class="text-muted">{{ item.amount | money }}</span></div>
+                  {% endfor %}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="text-end fw-semibold">{{ structure.total | money }}</td>
+              {% if current_user.can_manage %}
+                <td class="text-end">
+                  <div class="d-inline-flex gap-1">
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('fees.structure_edit', structure_id=structure.id) }}" title="Edit"><i class="bi bi-pencil"></i></a>
+                    <form method="post" action="{{ url_for('fees.structure_delete', structure_id=structure.id) }}" data-confirm="Delete the fee structure for {{ structure.school_class.name }} — {{ structure.term.label }}?">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+                    </form>
+                  </div>
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ empty_state('bi-cash-stack', 'No fee structures', 'Create a fee structure to bill learners for a term.') }}
+  {% endif %}
+</div>
+
+{% endblock %}

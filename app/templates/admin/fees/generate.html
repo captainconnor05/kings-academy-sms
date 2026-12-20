@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import field %}
+{% block title %}Generate invoices — {{ school.name }}{% endblock %}
+{% block page_title %}Generate invoices{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Generate invoices</h1>
+    <p>Bill every active learner in a class from its fee structure.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('fees.invoices') }}"><i class="bi bi-arrow-left me-1"></i>Back to invoices</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="panel">
+        <h4 class="panel-title"><i class="bi bi-receipt-cutoff me-2"></i>Invoice details</h4>
+        <div class="row g-3">
+          <div class="col-md-6">{{ field(form.class_id) }}</div>
+          <div class="col-md-6">{{ field(form.term_id) }}</div>
+          <div class="col-md-6">{{ field(form.due_date) }}</div>
+        </div>
+        <div class="info-note mt-2">
+          <i class="bi bi-info-circle"></i>
+          <div>
+            <strong>Existing invoices are skipped</strong>
+            <span>Learners who already have an invoice for the selected term will not be billed twice.</span>
+          </div>
+        </div>
+        <button class="btn btn-brand w-100 mt-4" type="submit"><i class="bi bi-lightning-charge-fill me-1"></i>Generate invoices</button>
+      </div>
+    </form>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <h4 class="panel-title"><i class="bi bi-wallet2 me-2"></i>Before you generate</h4>
+      <ul class="check-list">
+        <li><i class="bi bi-check-circle-fill"></i> A fee structure exists for the selected class and term.</li>
+        <li><i class="bi bi-check-circle-fill"></i> Learners are active and assigned to the class.</li>
+        <li><i class="bi bi-check-circle-fill"></i> The term is correct, as invoices are unique per learner and term.</li>
+      </ul>
+      <a class="btn btn-outline-secondary w-100 mt-2" href="{{ url_for('fees.structures') }}">Manage fee structures</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

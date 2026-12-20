@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" width="640" height="460" role="img" aria-label="Learners and a teacher in class">
+  <defs>
+    <linearGradient id="abg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eafaf6"/>
+      <stop offset="1" stop-color="#f7fbf4"/>
+    </linearGradient>
+    <linearGradient id="aboard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#0b3b3b"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="640" height="460" rx="28" fill="url(#abg)"/>
+  <rect x="70" y="64" width="360" height="196" rx="14" fill="#0f2a43" opacity=".08"/>
+  <rect x="58" y="52" width="360" height="196" rx="14" fill="url(#aboard)"/>
+  <g stroke="#d9f7ef" stroke-width="6" stroke-linecap="round" opacity=".85">
+    <path d="M88 96h132"/>
+    <path d="M88 124h210"/>
+    <path d="M88 152h168"/>
+    <path d="M88 180h96"/>
+    <path d="M88 208h140"/>
+  </g>
+  <rect x="440" y="110" width="130" height="150" rx="12" fill="#f5b301" opacity=".9"/>
+  <path d="M470 110v152M540 110v152" stroke="#fff" stroke-opacity=".35" stroke-width="6"/>
+  <g>
+    <circle cx="140" cy="322" r="30" fill="#f2b48a"/>
+    <path d="M110 322c0-20 14-34 30-34s30 14 30 34c0-9-14-14-30-14s-30 5-30 14Z" fill="#213547"/>
+    <path d="M104 414c0-30 16-52 36-52s36 22 36 52Z" fill="#14b8a6"/>
+  </g>
+  <g>
+    <circle cx="252" cy="330" r="28" fill="#8d5a3b"/>
+    <path d="M224 330c0-19 13-32 28-32s28 13 28 32c0-9-13-13-28-13s-28 4-28 13Z" fill="#3a1f14"/>
+    <path d="M218 414c0-28 15-48 34-48s34 20 34 48Z" fill="#8b5cf6"/>
+  </g>
+  <g>
+    <circle cx="356" cy="326" r="30" fill="#e8b48c"/>
+    <path d="M326 326c0-20 14-34 30-34s30 14 30 34c0-9-14-14-30-14s-30 5-30 14Z" fill="#4a2a17"/>
+    <path d="M320 414c0-29 16-50 36-50s36 21 36 50Z" fill="#ef4444"/>
+  </g>
+  <g>
+    <circle cx="500" cy="300" r="32" fill="#f2b48a"/>
+    <path d="M468 300c0-21 14-36 32-36s32 15 32 36c0-10-14-15-32-15s-32 5-32 15Z" fill="#213547"/>
+    <path d="M462 414c0-32 17-56 38-56s38 24 38 56Z" fill="#0f766e"/>
+    <rect x="512" y="330" width="10" height="70" rx="5" fill="#f5b301"/>
+  </g>
+  <rect x="60" y="414" width="520" height="14" rx="7" fill="#0f2a43" opacity=".12"/>
+</svg>

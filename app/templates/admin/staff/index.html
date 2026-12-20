@@ -1,0 +1,102 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import pagination as paginate, empty_state %}
+{% block title %}Staff — {{ school.name }}{% endblock %}
+{% block page_title %}Staff{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Staff</h1>
+    <p>{{ pagination.total }} team member(s)</p>
+  </div>
+  {% if current_user.can_manage %}
+    <a class="btn btn-brand" href="{{ url_for('staff.create') }}"><i class="bi bi-person-plus-fill me-1"></i>Add staff member</a>
+  {% endif %}
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-lg-5">
+      <label class="form-label">Search</label>
+      <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="search" class="form-control" name="q" value="{{ search }}" placeholder="Name, email or staff number">
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label">Position</label>
+      <select class="form-select" name="position">
+        <option value="">All positions</option>
+        {% for item in positions %}
+          <option value="{{ item }}" {{ 'selected' if item == position }}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+      <label class="form-label">Status</label>
+      <select class="form-select" name="active">
+        <option value="">All</option>
+        <option value="1" {{ 'selected' if active == '1' }}>Active</option>
+        <option value="0" {{ 'selected' if active == '0' }}>Inactive</option>
+      </select>
+    </div>
+    <div class="col-lg-2 d-flex gap-2">
+      <button class="btn btn-brand flex-grow-1" type="submit">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('staff.index') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  {% if pagination.items %}
+    <div class="table-responsive">
+      <table class="table table-clean align-middle mb-0">
+        <thead><tr><th>Staff member</th><th>Position</th><th>Contact</th><th>Portal</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for member in pagination.items %}
+            <tr>
+              <td>
+                <div class="table-person">
+                  <span class="avatar-initials avatar-sm">{{ member.first_name[0] }}{{ member.last_name[0] }}</span>
+                  <div><strong>{% if current_user.can_manage %}<a class="text-reset text-decoration-none" href="{{ url_for('staff.edit', staff_id=member.id) }}">{{ member.full_name }}</a>{% else %}{{ member.full_name }}{% endif %}</strong><small>{{ member.staff_no }}</small></div>
+                </div>
+              </td>
+              <td>{{ member.position }}</td>
+              <td>
+                <div class="table-person-text"><strong>{{ member.phone or '—' }}</strong><small>{{ member.email or '' }}</small></div>
+              </td>
+              <td>
+                {% if member.user %}
+                  <span class="badge text-bg-info">{{ member.user.role_label }}</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">None</span>
+                {% endif %}
+              </td>
+              <td><span class="badge text-bg-{{ 'success' if member.active else 'secondary' }}">{{ 'Active' if member.active else 'Inactive' }}</span></td>
+              <td class="text-end">
+                {% if current_user.can_manage %}
+                  <div class="d-inline-flex gap-1">
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('staff.edit', staff_id=member.id) }}" title="Edit profile"><i class="bi bi-pencil"></i><span class="d-none d-md-inline ms-1">Edit</span></a>
+                    <form method="post" action="{{ url_for('staff.toggle', staff_id=member.id) }}" data-confirm="{{ 'Deactivate' if member.active else 'Activate' }} {{ member.full_name }}?">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-sm btn-outline-{{ 'danger' if member.active else 'success' }}" type="submit" title="{{ 'Deactivate' if member.active else 'Activate' }}">
+                        <i class="bi bi-{{ 'person-slash' if member.active else 'person-check' }}"></i>
+                      </button>
+                    </form>
+                  </div>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ paginate(pagination) }}
+  {% else %}
+    {{ empty_state('bi-person-badge', 'No staff found', 'Try adjusting your filters.') }}
+  {% endif %}
+</div>
+
+{% endblock %}

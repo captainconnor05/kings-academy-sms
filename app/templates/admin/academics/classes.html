@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Classes — {{ school.name }}{% endblock %}
+{% block page_title %}Classes{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Classes</h1>
+    <p>{{ classes|length }} classes from Creche to JHS 3</p>
+  </div>
+  {% if current_user.can_manage %}
+    <a class="btn btn-brand" href="{{ url_for('academics.class_create') }}"><i class="bi bi-plus-lg me-1"></i>Add class</a>
+  {% endif %}
+</div>
+
+{% if classes %}
+  <div class="row g-4">
+    {% for school_class in classes %}
+      <div class="col-md-6 col-xl-4">
+        <div class="class-card">
+          <div class="class-card-head">
+            <div>
+              <span class="level-tag">{{ school_class.level }}</span>
+              <h3>{{ school_class.name }}</h3>
+            </div>
+            <span class="class-count">{{ school_class.student_count }}/{{ school_class.capacity }}</span>
+          </div>
+          <div class="progress class-progress" role="progressbar" aria-valuenow="{{ school_class.occupancy }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: {{ school_class.occupancy }}%"></div>
+          </div>
+          <p class="class-teacher">
+            <i class="bi bi-person-badge me-1"></i>
+            {{ school_class.class_teacher.full_name if school_class.class_teacher else 'No class teacher assigned' }}
+          </p>
+          <div class="class-actions">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('students.index', class_id=school_class.id) }}"><i class="bi bi-people me-1"></i>Students</a>
+            {% if current_user.can_manage %}
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('academics.class_edit', class_id=school_class.id) }}"><i class="bi bi-pencil me-1"></i>Edit</a>
+              <form method="post" action="{{ url_for('academics.class_delete', class_id=school_class.id) }}" data-confirm="Delete {{ school_class.name }}? This cannot be undone.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="panel">{{ empty_state('bi-building', 'No classes yet', 'Create your first class to start enrolling learners.') }}</div>
+{% endif %}
+
+{% endblock %}

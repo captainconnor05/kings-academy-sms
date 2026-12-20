@@ -1,0 +1,53 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import field %}
+{% block title %}{{ 'Edit post' if post else 'New post' }} — {{ school.name }}{% endblock %}
+{% block page_title %}{{ 'Edit post' if post else 'New post' }}{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>{{ 'Edit post' if post else 'New post' }}</h1>
+    <p>{{ post.title if post else 'Publish news, an event or an announcement.' }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('content.announcements') }}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-pencil-square me-2"></i>Content</h4>
+        <div class="row g-3">
+          <div class="col-12">{{ field(form.title, placeholder="Post title") }}</div>
+          <div class="col-md-6">{{ field(form.category) }}</div>
+          <div class="col-md-6">{{ field(form.event_date) }}</div>
+          <div class="col-12">{{ field(form.summary, placeholder="A short summary shown in listings") }}</div>
+          <div class="col-12">{{ field(form.body, placeholder="Write the full post here. Separate paragraphs with a blank line.") }}</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4 class="panel-title"><i class="bi bi-image me-2"></i>Media</h4>
+        <div class="row g-3">
+          <div class="col-12">{{ field(form.image, placeholder="Image URL or path, e.g. /static/img/gallery-campus.svg") }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-send-check me-2"></i>Publishing</h4>
+        {{ field(form.published) }}
+        <p class="text-muted small mb-0">Unpublished posts are saved as drafts and hidden from the website.</p>
+        {% if post %}
+          <div class="mini-stat mt-3"><strong>{{ post.created_at | datefmt }}</strong><span>Created</span></div>
+        {% endif %}
+      </div>
+      <div class="panel">
+        <button class="btn btn-brand w-100" type="submit"><i class="bi bi-save me-1"></i>{{ 'Update post' if post else 'Publish post' }}</button>
+        <a class="btn btn-outline-secondary w-100 mt-2" href="{{ url_for('content.announcements') }}">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+{% endblock %}

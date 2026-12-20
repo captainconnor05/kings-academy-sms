@@ -1,0 +1,115 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Attendance report — {{ school.name }}{% endblock %}
+{% block page_title %}Attendance report{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Attendance report</h1>
+    <p>{{ start.strftime('%d %b %Y') }} – {{ end.strftime('%d %b %Y') }}{% if school_class %} · {{ school_class.name }}{% endif %}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('attendance.index', class_id=school_class.id if school_class else none) }}">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label">Class</label>
+      <select class="form-select" name="class_id">
+        <option value="">All classes</option>
+        {% for item in classes %}
+          <option value="{{ item.id }}" {{ 'selected' if school_class and item.id == school_class.id }}>{{ item.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label">From</label>
+      <input type="date" class="form-control" name="start" value="{{ start.isoformat() }}">
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label">To</label>
+      <input type="date" class="form-control" name="end" value="{{ end.isoformat() }}">
+    </div>
+    <div class="col-sm-6 col-lg-3 d-flex gap-2">
+      <button class="btn btn-brand flex-grow-1" type="submit">Run report</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('attendance.report') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+{% if school_class %}
+  <div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <span class="stat-card-icon tone-teal"><i class="bi bi-check2-circle"></i></span>
+        <div><span class="stat-label">Present</span><strong class="stat-value">{{ totals.Present }}</strong><small class="stat-trend">Marks recorded</small></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <span class="stat-card-icon tone-rose"><i class="bi bi-x-circle"></i></span>
+        <div><span class="stat-label">Absent</span><strong class="stat-value">{{ totals.Absent }}</strong><small class="stat-trend">Marks recorded</small></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <span class="stat-card-icon tone-gold"><i class="bi bi-clock-history"></i></span>
+        <div><span class="stat-label">Late</span><strong class="stat-value">{{ totals.Late }}</strong><small class="stat-trend">Marks recorded</small></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <span class="stat-card-icon tone-navy"><i class="bi bi-journal-check"></i></span>
+        <div><span class="stat-label">Total marks</span><strong class="stat-value">{{ totals.total }}</strong><small class="stat-trend">{{ '%.1f'|format((((totals.Present + totals.Late) / totals.total) * 100) if totals.total else 0) }}% attendance</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    {% if rows %}
+      <div class="table-responsive">
+        <table class="table table-clean align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Learner</th>
+              {% for status in statuses %}<th class="text-center">{{ status }}</th>{% endfor %}
+              <th class="text-center">Total</th>
+              <th class="text-end">Attendance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>
+                  <div class="table-person">
+                    <span class="avatar-initials avatar-sm">{{ row.student.first_name[0] }}{{ row.student.last_name[0] }}</span>
+                    <div><strong>{{ row.student.full_name }}</strong><small>{{ row.student.admission_no }}</small></div>
+                  </div>
+                </td>
+                {% for status in statuses %}<td class="text-center">{{ row.counts[status] }}</td>{% endfor %}
+                <td class="text-center fw-semibold">{{ row.total }}</td>
+                <td class="text-end">
+                  <div class="d-inline-flex align-items-center gap-2">
+                    <div class="progress" style="width: 90px; height: 7px;">
+                      <div class="progress-bar {{ 'bg-success' if row.percentage >= 80 else ('bg-warning' if row.percentage >= 60 else 'bg-danger') }}" style="width: {{ row.percentage }}%"></div>
+                    </div>
+                    <strong class="small">{{ row.percentage }}%</strong>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {{ empty_state('bi-clipboard-data', 'No attendance data', 'No attendance has been recorded for this class in the selected period.') }}
+    {% endif %}
+  </div>
+{% else %}
+  <div class="panel">{{ empty_state('bi-clipboard-data', 'Choose a class', 'Select a class and date range to run the attendance report.') }}</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="School campus building">
+  <defs>
+    <linearGradient id="gcsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dff7f0"/>
+      <stop offset="1" stop-color="#f3fbf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#gcsky)"/>
+  <circle cx="540" cy="84" r="40" fill="#f5b301"/>
+  <path d="M0 320q120-54 220-20t200-4q100-24 220 24v100H0Z" fill="#c6eee4"/>
+  <rect x="150" y="170" width="340" height="170" rx="10" fill="#0f2a43"/>
+  <path d="M300 108h40l96 62H204l96-62Z" fill="#0f766e"/>
+  <rect x="290" y="262" width="60" height="78" rx="5" fill="#f5b301"/>
+  <g fill="#c9f2e8">
+    <rect x="184" y="206" width="44" height="36" rx="5"/>
+    <rect x="252" y="206" width="44" height="36" rx="5"/>
+    <rect x="344" y="206" width="44" height="36" rx="5"/>
+    <rect x="412" y="206" width="44" height="36" rx="5"/>
+    <rect x="184" y="262" width="44" height="36" rx="5"/>
+    <rect x="412" y="262" width="44" height="36" rx="5"/>
+  </g>
+  <path d="M320 170V88" stroke="#0f2a43" stroke-width="5" stroke-linecap="round"/>
+  <path d="M320 90h46l-10 13 10 13h-46Z" fill="#ef4444"/>
+  <g fill="#0f766e">
+    <circle cx="96" cy="300" r="34"/>
+    <rect x="90" y="318" width="12" height="46" rx="6" fill="#7a5230"/>
+    <circle cx="556" cy="306" r="30"/>
+    <rect x="551" y="322" width="11" height="42" rx="5" fill="#7a5230"/>
+  </g>
+  <rect x="0" y="366" width="640" height="54" fill="#b7e6da"/>
+</svg>

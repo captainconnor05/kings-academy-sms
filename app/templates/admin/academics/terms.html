@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Academic terms — {{ school.name }}{% endblock %}
+{% block page_title %}Academic terms{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Academic terms</h1>
+    <p>Manage terms and set the current term used across attendance, results and fees.</p>
+  </div>
+  {% if current_user.can_manage %}
+    <a class="btn btn-brand" href="{{ url_for('academics.term_create') }}"><i class="bi bi-plus-lg me-1"></i>Add term</a>
+  {% endif %}
+</div>
+
+<div class="panel">
+  {% if terms %}
+    <div class="table-responsive">
+      <table class="table table-clean align-middle mb-0">
+        <thead><tr><th>Term</th><th>Academic year</th><th>Start</th><th>End</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for term in terms %}
+            <tr>
+              <td><strong>{{ term.name }}</strong></td>
+              <td>{{ term.academic_year }}</td>
+              <td>{{ term.start_date | datefmt }}</td>
+              <td>{{ term.end_date | datefmt }}</td>
+              <td>
+                {% if term.current %}
+                  <span class="badge text-bg-success">Current term</span>
+                {% else %}
+                  <span class="badge text-bg-light">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  {% if current_user.can_manage and not term.current %}
+                    <form method="post" action="{{ url_for('academics.term_set_current', term_id=term.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-sm btn-outline-success" type="submit"><i class="bi bi-check2-circle me-1"></i>Set current</button>
+                    </form>
+                  {% endif %}
+                  {% if current_user.can_manage %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('academics.term_edit', term_id=term.id) }}" title="Edit"><i class="bi bi-pencil"></i></a>
+                    <form method="post" action="{{ url_for('academics.term_delete', term_id=term.id) }}" data-confirm="Delete {{ term.label }}?">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ empty_state('bi-calendar3', 'No terms yet', 'Add an academic term to get started.') }}
+  {% endif %}
+</div>
+
+{% endblock %}

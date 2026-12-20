@@ -1,0 +1,84 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import field, checkbox %}
+{% block title %}{{ 'Edit staff' if member else 'Add staff' }} — {{ school.name }}{% endblock %}
+{% block page_title %}{{ 'Edit staff' if member else 'Add staff' }}{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>{{ 'Edit staff member' if member else 'Add a staff member' }}</h1>
+    <p>{{ member.full_name ~ ' · ' ~ member.staff_no if member else 'Add a teacher or support staff member to the team.' }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('staff.index') }}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-person-vcard me-2"></i>Personal details</h4>
+        <div class="row g-3 mt-1">
+          <div class="col-md-4">{{ field(form.first_name, placeholder="First name") }}</div>
+          <div class="col-md-4">{{ field(form.last_name, placeholder="Surname") }}</div>
+          <div class="col-md-4">{{ field(form.gender) }}</div>
+          <div class="col-md-6">{{ field(form.phone, placeholder="+233 ...") }}</div>
+          <div class="col-md-6">{{ field(form.email, placeholder="name@kingsacademy.edu.gh") }}</div>
+          <div class="col-md-8">{{ field(form.qualification, placeholder="e.g. B.Ed Basic Education") }}</div>
+          <div class="col-md-4">{{ field(form.date_joined) }}</div>
+        </div>
+      </div>
+
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-briefcase me-2"></i>Employment</h4>
+        <div class="row g-3 mt-1">
+          <div class="col-md-6">{{ field(form.position) }}</div>
+          <div class="col-md-6 d-flex align-items-end">
+            <div>
+              {{ checkbox(form.active) }}
+              <small class="text-muted d-block mt-n2">Uncheck and save to hide this staff member from the active list. Their record stays available under the Inactive filter.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4 class="panel-title"><i class="bi bi-shield-lock me-2"></i>Portal access</h4>
+        <p class="text-muted small">Create a login so this staff member can access the school portal.</p>
+        <div class="mt-3">
+          {{ checkbox(form.enable_portal) }}
+          <div class="row g-3">
+            <div class="col-md-6">{{ field(form.portal_role) }}</div>
+            <div class="col-md-6">{{ field(form.portal_password, placeholder="Leave blank for Staff@123") }}</div>
+          </div>
+          {% if member and member.user %}
+            <div class="info-note"><i class="bi bi-check-circle-fill"></i><div><strong>Portal account active</strong><span>{{ member.user.email }} · {{ member.user.role_label }}</span></div></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-clipboard-check me-2"></i>Summary</h4>
+        <div class="mt-3">
+          {% if member %}
+            <div class="mini-stat mb-3"><strong>{{ member.staff_no }}</strong><span>Staff number</span></div>
+            <div class="mini-stat mb-3"><strong>{{ member.position }}</strong><span>Position</span></div>
+            <div class="mini-stat"><strong>{{ member.date_joined | datefmt }}</strong><span>Date joined</span></div>
+          {% else %}
+            <div class="info-note"><i class="bi bi-info-circle"></i><div><strong>Staff number</strong><span>Generated automatically when you save.</span></div></div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="panel">
+        <h4 class="panel-title"><i class="bi bi-check2-circle me-2"></i>Save</h4>
+        <p class="text-muted small">Confirm the details before saving this staff record.</p>
+        <button class="btn btn-brand w-100" type="submit"><i class="bi bi-save me-1"></i>{{ 'Save changes' if member else 'Add staff' }}</button>
+        <a class="btn btn-outline-secondary w-100 mt-2" href="{{ url_for('staff.index') }}">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+{% endblock %}

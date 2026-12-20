@@ -1,0 +1,73 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import pagination as paginate, empty_state %}
+{% block title %}Admissions — {{ school.name }}{% endblock %}
+{% block page_title %}Admissions{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Admissions</h1>
+    <p>{{ pagination.total }} application(s)</p>
+  </div>
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-lg-5">
+      <label class="form-label">Search</label>
+      <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="search" class="form-control" name="q" value="{{ search }}" placeholder="Child, guardian or phone">
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label">Status</label>
+      <select class="form-select" name="status">
+        <option value="">All statuses</option>
+        {% for item in statuses %}
+          <option value="{{ item }}" {{ 'selected' if item == status }}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-4 d-flex gap-2">
+      <button class="btn btn-brand flex-grow-1" type="submit">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('content.applications') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  {% if pagination.items %}
+    <div class="table-responsive">
+      <table class="table table-clean align-middle mb-0">
+        <thead><tr><th>Child</th><th>Applying for</th><th>Guardian</th><th>Received</th><th>Status</th><th class="text-end"></th></tr></thead>
+        <tbody>
+          {% for application in pagination.items %}
+            <tr>
+              <td>
+                <div class="table-person">
+                  <span class="avatar-initials avatar-sm">{{ application.child_name[0] }}</span>
+                  <div><strong>{{ application.child_name }}</strong><small>{{ application.gender or '—' }}{% if application.date_of_birth %} · born {{ application.date_of_birth | datefmt }}{% endif %}</small></div>
+                </div>
+              </td>
+              <td>{{ application.level_applied }}</td>
+              <td>
+                <div class="table-person-text"><strong>{{ application.guardian_name }}</strong><small>{{ application.guardian_phone }}</small></div>
+              </td>
+              <td>{{ application.created_at | datefmt }}</td>
+              <td><span class="badge text-bg-{{ application.status_css }}">{{ application.status }}</span></td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('content.application_detail', application_id=application.id) }}">Review</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ paginate(pagination) }}
+  {% else %}
+    {{ empty_state('bi-mortarboard', 'No applications', 'Applications submitted through the website will appear here.') }}
+  {% endif %}
+</div>
+
+{% endblock %}

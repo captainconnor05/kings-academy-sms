@@ -1,0 +1,107 @@
+{% extends "admin/base.html" %}
+{% block title %}Application — {{ application.child_name }}{% endblock %}
+{% block page_title %}Application{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>{{ application.child_name }}</h1>
+    <p>Applied for {{ application.level_applied }} · received {{ application.created_at | datefmt }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <span class="badge text-bg-{{ application.status_css }}">{{ application.status }}</span>
+    <a class="btn btn-outline-secondary" href="{{ url_for('content.applications') }}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel mb-4">
+      <h4 class="panel-title"><i class="bi bi-person-vcard me-2"></i>Applicant details</h4>
+      <div class="profile-detail-list">
+        <div><span>Child's name</span><strong>{{ application.child_name }}</strong></div>
+        <div><span>Date of birth</span><strong>{{ application.date_of_birth | datefmt }}</strong></div>
+        <div><span>Gender</span><strong>{{ application.gender or '—' }}</strong></div>
+        <div><span>Level applied for</span><strong>{{ application.level_applied }}</strong></div>
+        <div><span>Guardian</span><strong>{{ application.guardian_name }}</strong></div>
+        <div><span>Phone</span><strong>{{ application.guardian_phone }}</strong></div>
+        <div><span>Email</span><strong>{{ application.guardian_email or '—' }}</strong></div>
+        <div><span>Received</span><strong>{{ application.created_at | datetimefmt }}</strong></div>
+        {% if application.reviewed_at %}<div><span>Reviewed</span><strong>{{ application.reviewed_at | datetimefmt }}</strong></div>{% endif %}
+      </div>
+      {% if application.message %}
+        <div class="info-note mt-3">
+          <i class="bi bi-chat-left-text"></i>
+          <div><strong>Message from guardian</strong><span>{{ application.message }}</span></div>
+        </div>
+      {% endif %}
+      {% if application.notes %}
+        <div class="info-note mt-3">
+          <i class="bi bi-journal-text"></i>
+          <div><strong>Review notes</strong><span>{{ application.notes }}</span></div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if current_user.can_manage %}
+      <div class="panel">
+        <h4 class="panel-title"><i class="bi bi-clipboard-check me-2"></i>Review application</h4>
+        <form method="post" action="{{ url_for('content.application_status', application_id=application.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label" for="status">Decision</label>
+              <select class="form-select" id="status" name="status">
+                {% for item in statuses %}
+                  <option value="{{ item }}" {{ 'selected' if item == application.status }}>{{ item }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-7">
+              <label class="form-label" for="notes">Notes</label>
+              <input type="text" class="form-control" id="notes" name="notes" value="{{ application.notes or '' }}" placeholder="Optional review notes">
+            </div>
+          </div>
+          <button class="btn btn-brand mt-3" type="submit"><i class="bi bi-check2-circle me-1"></i>Save decision</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    {% if current_user.can_manage and application.status != 'Enrolled' %}
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-person-plus-fill me-2"></i>Enrol applicant</h4>
+        <p class="text-muted small">Enrolling creates a learner record, generates an admission number and, where a fee structure exists, raises an invoice for the current term.</p>
+        <form method="post" action="{{ url_for('content.application_enroll', application_id=application.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label" for="class_id">Assign to class</label>
+          <select class="form-select mb-3" id="class_id" name="class_id" required>
+            <option value="">Select a class</option>
+            {% for school_class in classes %}
+              <option value="{{ school_class.id }}" {{ 'selected' if school_class.name == application.level_applied }}>{{ school_class.name }} ({{ school_class.level }})</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-brand w-100" type="submit"><i class="bi bi-mortarboard-fill me-1"></i>Enrol learner</button>
+        </form>
+      </div>
+    {% elif application.status == 'Enrolled' %}
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-check2-circle me-2"></i>Enrolled</h4>
+        <p class="text-muted mb-0">This applicant has already been enrolled as a learner.</p>
+        <a class="btn btn-outline-secondary w-100 mt-3" href="{{ url_for('students.index') }}">Find learner record</a>
+      </div>
+    {% endif %}
+
+    <div class="panel">
+      <h4 class="panel-title"><i class="bi bi-lightbulb me-2"></i>Next steps</h4>
+      <ul class="check-list">
+        <li><i class="bi bi-check-circle-fill"></i> Confirm the requested level with the guardian.</li>
+        <li><i class="bi bi-check-circle-fill"></i> Review documents and previous records.</li>
+        <li><i class="bi bi-check-circle-fill"></i> Approve, then enrol into the right class.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

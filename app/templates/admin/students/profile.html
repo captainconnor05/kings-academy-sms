@@ -1,0 +1,179 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import field %}
+{% block title %}{{ student.full_name }} — {{ school.name }}{% endblock %}
+{% block page_title %}Student profile{% endblock %}
+{% block content %}
+{% set current_invoice = (invoices | selectattr('term_id', 'equalto', current_term.id) | first) if current_term else None %}
+
+<div class="page-heading">
+  <div>
+    <h1>{{ student.full_name }}</h1>
+    <p>{{ student.admission_no }} · {{ student.school_class.name }} · <span class="badge text-bg-{{ 'success' if student.status == 'Active' else 'secondary' }}">{{ student.status }}</span></p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('students.index') }}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    {% if current_user.can_manage %}
+      <a class="btn btn-outline-secondary" href="{{ url_for('students.edit', student_id=student.id) }}"><i class="bi bi-pencil me-1"></i>Edit</a>
+    {% endif %}
+    {% if current_term %}
+      <a class="btn btn-brand" href="{{ url_for('results.report_card', student_id=student.id, term_id=current_term.id) }}"><i class="bi bi-file-earmark-text me-1"></i>Report card</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel text-center mb-4">
+      <span class="avatar-initials avatar-xl mx-auto">{{ student.first_name[0] }}{{ student.last_name[0] }}</span>
+      <h4 class="mt-3 mb-1">{{ student.full_name }}</h4>
+      <p class="text-muted mb-3">{{ student.admission_no }}</p>
+      <div class="profile-detail-list text-start">
+        <div><span>Class</span><strong>{{ student.school_class.name }}</strong></div>
+        <div><span>Gender</span><strong>{{ student.gender or '—' }}</strong></div>
+        <div><span>Date of birth</span><strong>{{ student.date_of_birth | datefmt }}</strong></div>
+        <div><span>Age</span><strong>{{ student.age ~ ' years' if student.age else '—' }}</strong></div>
+        <div><span>Date admitted</span><strong>{{ student.date_admitted | datefmt }}</strong></div>
+        <div><span>Address</span><strong>{{ student.address or '—' }}</strong></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 class="panel-title"><i class="bi bi-telephone me-2"></i>Parent / guardian</h4>
+      <div class="profile-detail-list mt-3">
+        <div><span>Name</span><strong>{{ student.guardian_name or '—' }}</strong></div>
+        <div><span>Phone</span><strong>{{ student.guardian_phone or '—' }}</strong></div>
+        <div><span>Email</span><strong>{{ student.guardian_email or '—' }}</strong></div>
+      </div>
+    </div>
+
+    {% if current_invoice and current_user.can_manage and current_invoice.balance > 0 %}
+      <form method="post" action="{{ url_for('fees.invoice_detail', invoice_id=current_invoice.id) }}" novalidate>
+        {{ payment_form.hidden_tag() }}
+        <div class="panel">
+          <h4 class="panel-title"><i class="bi bi-cash-coin me-2"></i>Record fee payment</h4>
+          <p class="text-muted small">Outstanding for {{ current_invoice.term.label }}: <strong>{{ current_invoice.balance | money }}</strong></p>
+          <div class="row g-3">
+            <div class="col-12">{{ field(payment_form.amount, placeholder="0.00") }}</div>
+            <div class="col-md-6">{{ field(payment_form.method) }}</div>
+            <div class="col-md-6">{{ field(payment_form.paid_on) }}</div>
+            <div class="col-12">{{ field(payment_form.reference, placeholder="Receipt or reference number") }}</div>
+          </div>
+          <button class="btn btn-brand w-100" type="submit"><i class="bi bi-check2-circle me-1"></i>Record payment</button>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-8">
+    {% set attended = attendance.Present + attendance.Late %}
+    {% set attendance_total = attendance.Present + attendance.Absent + attendance.Late + attendance.Excused %}
+    {% set attendance_pct = (attended / attendance_total * 100) if attendance_total else 0 %}
+    <div class="row g-4 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="mini-card">
+          <span class="mini-card-icon tone-teal"><i class="bi bi-calendar-check-fill"></i></span>
+          <strong>{{ attendance_pct|round(0) }}%</strong>
+          <small>Attendance rate</small>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="mini-card">
+          <span class="mini-card-icon tone-navy"><i class="bi bi-bar-chart-fill"></i></span>
+          <strong>{{ results|length }}</strong>
+          <small>Recorded results</small>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="mini-card">
+          <span class="mini-card-icon tone-gold"><i class="bi bi-check2-circle"></i></span>
+          <strong>{{ current_invoice.amount_paid | money if current_invoice else '—' }}</strong>
+          <small>Fees paid this term</small>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="mini-card">
+          <span class="mini-card-icon tone-rose"><i class="bi bi-cash-coin"></i></span>
+          <strong>{{ current_invoice.balance | money if current_invoice else '—' }}</strong>
+          <small>Fees balance this term</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="panel-title mb-0"><i class="bi bi-bar-chart me-2"></i>Academic results</h4>
+        {% if current_term %}
+          <a class="small" href="{{ url_for('results.report_card', student_id=student.id, term_id=current_term.id) }}">Open report card</a>
+        {% endif %}
+      </div>
+      {% if results %}
+        {% for term_label, term_results in results | groupby('term.label') %}
+          <div class="result-group">
+            <div class="result-group-head">
+              <strong>{{ term_label }}</strong>
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('results.report_card', student_id=student.id, term_id=term_results[0].term_id) }}">Report card</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-clean table-sm align-middle mb-0">
+                <thead><tr><th>Subject</th><th class="text-center">Class score (30)</th><th class="text-center">Exam (70)</th><th class="text-center">Total</th><th class="text-center">Grade</th></tr></thead>
+                <tbody>
+                  {% for result in term_results %}
+                    <tr>
+                      <td>{{ result.subject.name }}</td>
+                      <td class="text-center">{{ result.class_score }}</td>
+                      <td class="text-center">{{ result.exam_score }}</td>
+                      <td class="text-center fw-semibold">{{ result.total }}</td>
+                      <td class="text-center"><span class="badge text-bg-{{ {'A':'success','B':'info','C':'primary','D':'warning','E':'secondary','F':'danger'}.get(result.grade, 'secondary') }}">{{ result.grade }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted mb-0">No results have been recorded for this learner yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="panel h-100">
+          <h4 class="panel-title mb-3"><i class="bi bi-calendar-check me-2"></i>Attendance summary</h4>
+          <div class="attendance-bars">
+            {% set items = [('Present', 'success'), ('Late', 'warning'), ('Absent', 'danger'), ('Excused', 'secondary')] %}
+            {% for label, css in items %}
+              {% set value = attendance[label] %}
+              {% set pct = (value / attendance_total * 100) if attendance_total else 0 %}
+              <div class="attendance-bar-row">
+                <span>{{ label }}</span>
+                <div class="progress"><div class="progress-bar bg-{{ css }}" style="width: {{ pct }}%"></div></div>
+                <strong>{{ value }}</strong>
+              </div>
+            {% endfor %}
+          </div>
+          <a class="btn btn-sm btn-outline-secondary w-100 mt-3" href="{{ url_for('attendance.report', class_id=student.class_id) }}">View attendance report</a>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="panel h-100">
+          <h4 class="panel-title mb-3"><i class="bi bi-receipt me-2"></i>Invoices</h4>
+          {% if invoices %}
+            <div class="invoice-mini-list">
+              {% for invoice in invoices %}
+                <a href="{{ url_for('fees.invoice_detail', invoice_id=invoice.id) }}">
+                  <span><strong>{{ invoice.term.label }}</strong><small>{{ invoice.amount | money }} billed · {{ invoice.amount_paid | money }} paid · {{ invoice.balance | money }} left</small></span>
+                  <span class="badge text-bg-{{ invoice.status_css }}">{{ invoice.status }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted mb-0">No invoices for this learner.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

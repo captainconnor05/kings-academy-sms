@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Academics — {{ school.name }}{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs" aria-label="breadcrumb">
+      <a href="{{ url_for('public.index') }}">Home</a><i class="bi bi-chevron-right"></i><span>Academics</span>
+    </nav>
+    <div class="row align-items-end g-4">
+      <div class="col-lg-8">
+        <span class="eyebrow eyebrow-light">Teaching &amp; learning</span>
+        <h1>A curriculum that grows with your child.</h1>
+        <p>From play-based learning in Creche to rigorous BECE preparation in JHS 3, our
+          programmes are designed to build knowledge, skills and character at every stage.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a class="btn btn-gold btn-lg" href="{{ url_for('public.admissions') }}#apply">Apply for a place</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="levels">
+  <div class="container">
+    {% set levels = [
+      {"key": "Creche", "title": "Creche", "age": "Ages 2 – 3", "icon": "bi-balloon-heart-fill", "desc": "A warm, safe and playful introduction to school. Our caregivers focus on language, sensory play, routines and social confidence."},
+      {"key": "Nursery", "title": "Nursery", "age": "Ages 3 – 4", "icon": "bi-shapes", "desc": "Structured play that develops early literacy, numeracy, fine motor skills and the joy of discovery."},
+      {"key": "Kindergarten", "title": "Kindergarten", "age": "Ages 4 – 6", "icon": "bi-pencil-fill", "desc": "A balanced programme that prepares children for Primary with early reading, writing, numeracy and social skills."},
+      {"key": "Lower Primary", "title": "Lower Primary", "age": "Primary 1 – 3", "icon": "bi-book-half", "desc": "A strong foundation in literacy, numeracy and inquiry, with plenty of creativity, play and hands-on learning."},
+      {"key": "Upper Primary", "title": "Upper Primary", "age": "Primary 4 – 6", "icon": "bi-lightbulb-fill", "desc": "Learners deepen their knowledge across core subjects, build study skills and take on projects, STEM and leadership."},
+      {"key": "JHS", "title": "Junior High School", "age": "JHS 1 – 3", "icon": "bi-mortarboard-fill", "desc": "Rigorous academic preparation for the BECE, alongside mentorship, career guidance and leadership opportunities."}
+    ] %}
+
+    {% for level in levels %}
+      <div class="level-block {{ 'level-block-alt' if loop.index is even }}">
+        <div class="row align-items-start g-4">
+          <div class="col-lg-4">
+            <div class="level-intro">
+              <span class="programme-icon"><i class="bi {{ level.icon }}"></i></span>
+              <h2>{{ level.title }}</h2>
+              <span class="programme-age">{{ level.age }}</span>
+              <p>{{ level.desc }}</p>
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                {% for school_class in classes | selectattr("level", "equalto", level.key) %}
+                  <span class="chip">{{ school_class.name }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="subjects-panel">
+              <h4>Subjects &amp; learning areas</h4>
+              <div class="subject-grid">
+                {% for subject in subjects_by_level[level.key] %}
+                  <span class="subject-chip"><i class="bi bi-check2"></i>{{ subject.name }}</span>
+                {% else %}
+                  <span class="text-muted">Subjects will be published soon.</span>
+                {% endfor %}
+              </div>
+              <div class="subject-note">
+                <i class="bi bi-info-circle"></i>
+                Learning is enriched with physical education, music, clubs and co-curricular activities.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5">
+        <span class="eyebrow">Assessment &amp; reporting</span>
+        <h2 class="section-title">Clear feedback, every step of the way.</h2>
+        <p class="section-lead">We use continuous assessment and end-of-term examinations to understand
+          each learner's progress and plan the support they need.</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-4">
+          <div class="col-sm-6"><div class="feature-card h-100"><span class="feature-icon"><i class="bi bi-clipboard-data-fill"></i></span><h4>Continuous assessment</h4><p>Class exercises, projects and observations contribute to each learner's termly assessment.</p></div></div>
+          <div class="col-sm-6"><div class="feature-card h-100"><span class="feature-icon"><i class="bi bi-file-earmark-text-fill"></i></span><h4>Report cards</h4><p>Detailed termly reports show subject scores, grades, attendance and teacher remarks.</p></div></div>
+          <div class="col-sm-6"><div class="feature-card h-100"><span class="feature-icon"><i class="bi bi-people-fill"></i></span><h4>Parent conferences</h4><p>Regular meetings give families a clear picture of progress and next steps.</p></div></div>
+          <div class="col-sm-6"><div class="feature-card h-100"><span class="feature-icon"><i class="bi bi-graph-up-arrow"></i></span><h4>Targeted support</h4><p>Learners who need extra help receive focused support and monitoring.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <span class="eyebrow">A typical school day</span>
+        <h2 class="section-title">Structure, balance and joy.</h2>
+        <p class="section-lead">Our day balances focused learning with play, movement, creativity and rest —
+          appropriate to each age group.</p>
+        <div class="timeline">
+          <div class="timeline-item"><span>7:00 – 7:30</span><div><strong>Arrival &amp; morning routine</strong><p>Warm welcome, registration and settling in.</p></div></div>
+          <div class="timeline-item"><span>7:30 – 10:00</span><div><strong>Morning lessons</strong><p>Literacy, numeracy and core subject learning.</p></div></div>
+          <div class="timeline-item"><span>10:00 – 10:30</span><div><strong>Break &amp; snack</strong><p>Supervised play and refreshments.</p></div></div>
+          <div class="timeline-item"><span>10:30 – 12:30</span><div><strong>Mid-morning lessons</strong><p>Science, social studies, languages and ICT.</p></div></div>
+          <div class="timeline-item"><span>12:30 – 1:30</span><div><strong>Lunch &amp; rest</strong><p>Dining, quiet time and outdoor play.</p></div></div>
+          <div class="timeline-item"><span>1:30 – 3:30</span><div><strong>Afternoon learning</strong><p>Creative arts, PE, clubs and project work.</p></div></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <img src="{{ url_for('static', filename='img/gallery-classroom.svg') }}" alt="A classroom at {{ school.name }}" class="img-fluid rounded-4 shadow-sm">
+        <div class="quote-card mt-4">
+          <i class="bi bi-quote"></i>
+          <p>“Teaching is not about filling a bucket, but lighting a fire.”</p>
+          <span>— Our teaching philosophy</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container">
+    <div class="cta-inner">
+      <div>
+        <span class="eyebrow eyebrow-light">Ready to join us?</span>
+        <h2>Places are available across all levels.</h2>
+        <p>Submit an application today and our admissions team will guide you through the process.</p>
+      </div>
+      <a class="btn btn-gold btn-lg" href="{{ url_for('public.admissions') }}#apply">Start your application</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import field %}
+{% block title %}{{ 'Edit image' if image else 'Add image' }} — {{ school.name }}{% endblock %}
+{% block page_title %}{{ 'Edit image' if image else 'Add image' }}{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>{{ 'Edit image' if image else 'Add image' }}</h1>
+    <p>{{ image.title if image else 'Add a photo to the public gallery.' }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('content.gallery') }}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-image me-2"></i>Image details</h4>
+        <div class="row g-3">
+          <div class="col-12">{{ field(form.title, placeholder="Image title") }}</div>
+          <div class="col-md-6">{{ field(form.category) }}</div>
+          <div class="col-md-6">{{ field(form.order_index, placeholder="0") }}</div>
+          <div class="col-12">{{ field(form.image, placeholder="Image URL or path, e.g. /static/img/gallery-campus.svg") }}</div>
+          <div class="col-12">{{ field(form.caption, placeholder="Optional caption") }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-eye me-2"></i>Preview</h4>
+        {% if image %}
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden" style="background: var(--brand-soft);">
+            <img src="{{ image.image }}" alt="{{ image.title }}" style="object-fit: cover;">
+          </div>
+        {% else %}
+          <div class="empty-state py-4">
+            <div class="empty-icon"><i class="bi bi-image"></i></div>
+            <p>A preview appears once the image is saved.</p>
+          </div>
+        {% endif %}
+      </div>
+      <div class="panel">
+        <button class="btn btn-brand w-100" type="submit"><i class="bi bi-save me-1"></i>{{ 'Update image' if image else 'Add image' }}</button>
+        <a class="btn btn-outline-secondary w-100 mt-2" href="{{ url_for('content.gallery') }}">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+{% endblock %}

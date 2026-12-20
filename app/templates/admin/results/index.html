@@ -1,0 +1,133 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Results — {{ school.name }}{% endblock %}
+{% block page_title %}Results{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Results</h1>
+    <p>{{ term.label if term else 'Select a term' }}{% if school_class %} · {{ school_class.name }}{% endif %}</p>
+  </div>
+  {% if school_class and term %}
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-secondary" href="{{ url_for('results.class_report', class_id=school_class.id, term_id=term.id) }}">
+        <i class="bi bi-table me-1"></i>Class report
+      </a>
+      {% if students and subjects %}
+        <a class="btn btn-outline-primary" href="{{ url_for('results.class_report_word', class_id=school_class.id, term_id=term.id) }}">
+          <i class="bi bi-file-earmark-word me-1"></i>Word reports
+        </a>
+      {% endif %}
+      {% if subjects %}
+        <a class="btn btn-brand" href="{{ url_for('results.entry', class_id=school_class.id, subject_id=subjects[0].id, term_id=term.id) }}">
+          <i class="bi bi-pencil-square me-1"></i>{{ 'Enter scores' if current_user.can_edit_academics else 'View scores' }}
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-sm-6 col-lg-4">
+      <label class="form-label">Class</label>
+      <select class="form-select" name="class_id">
+        <option value="">Select class</option>
+        {% for item in classes %}
+          <option value="{{ item.id }}" {{ 'selected' if school_class and item.id == school_class.id }}>{{ item.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <label class="form-label">Term</label>
+      <select class="form-select" name="term_id">
+        <option value="">Select term</option>
+        {% for item in terms %}
+          <option value="{{ item.id }}" {{ 'selected' if term and item.id == term.id }}>{{ item.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-lg-4 d-flex gap-2">
+      <button class="btn btn-brand flex-grow-1" type="submit">Load</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('results.index') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+{% if school_class and term %}
+  {% set expected = students|length * subjects|length %}
+  {% set recorded = entry_counts.values()|sum %}
+  {% set completion = ((recorded / expected) * 100) if expected else 0 %}
+  <div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <span class="stat-card-icon tone-teal"><i class="bi bi-people-fill"></i></span>
+        <div><span class="stat-label">Learners</span><strong class="stat-value">{{ students|length }}</strong><small class="stat-trend">Active on register</small></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <span class="stat-card-icon tone-navy"><i class="bi bi-journal-bookmark-fill"></i></span>
+        <div><span class="stat-label">Subjects</span><strong class="stat-value">{{ subjects|length }}</strong><small class="stat-trend">{{ school_class.level }}</small></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <span class="stat-card-icon tone-gold"><i class="bi bi-pencil-square"></i></span>
+        <div><span class="stat-label">Scores recorded</span><strong class="stat-value">{{ recorded }}</strong><small class="stat-trend">of {{ expected }} entries</small></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <span class="stat-card-icon tone-rose"><i class="bi bi-graph-up-arrow"></i></span>
+        <div><span class="stat-label">Completion</span><strong class="stat-value">{{ completion|round(0) }}%</strong><small class="stat-trend">{{ term.label }}</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h4 class="panel-title mb-0"><i class="bi bi-journals me-2"></i>{{ school_class.name }} subjects</h4>
+      <span class="badge text-bg-light">{{ students|length }} learners</span>
+    </div>
+    {% if subjects %}
+      <div class="table-responsive">
+        <table class="table table-clean align-middle mb-0">
+          <thead>
+            <tr><th>Subject</th><th>Code</th><th class="text-center">Entries</th><th>Progress</th><th class="text-end">Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for subject in subjects %}
+              {% set count = entry_counts.get(subject.id, 0) %}
+              {% set pct = (count / students|length * 100) if students else 0 %}
+              <tr>
+                <td><strong>{{ subject.name }}</strong></td>
+                <td><code>{{ subject.code }}</code></td>
+                <td class="text-center">{{ count }} / {{ students|length }}</td>
+                <td>
+                  <div class="progress" style="height: 7px; min-width: 120px;">
+                    <div class="progress-bar" style="width: {{ pct }}%"></div>
+                  </div>
+                </td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('results.entry', class_id=school_class.id, subject_id=subject.id, term_id=term.id) }}">
+                    <i class="bi bi-pencil me-1"></i>{{ 'Enter scores' if current_user.can_edit_academics else 'View scores' }}
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {{ empty_state('bi-journal-bookmark', 'No subjects for this level', 'Add subjects for ' ~ school_class.level ~ ' before entering results.') }}
+    {% endif %}
+  </div>
+{% elif school_class %}
+  <div class="panel">{{ empty_state('bi-calendar3', 'No academic term', 'Create an academic term before entering results.') }}</div>
+{% else %}
+  <div class="panel">{{ empty_state('bi-bar-chart', 'Select a class and term', 'Choose a class and academic term to view and enter results.') }}</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ message.subject }} — {{ school.name }}{% endblock %}
+{% block page_title %}Message{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>{{ message.subject }}</h1>
+    <p>From {{ message.name }} · {{ message.created_at | datetimefmt }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('content.messages') }}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    {% if current_user.can_manage %}
+      <form method="post" action="{{ url_for('content.message_delete', message_id=message.id) }}" data-confirm="Delete this message from {{ message.name }}?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash me-1"></i>Delete</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-4 border-bottom">
+        <div class="table-person">
+          <span class="avatar-initials">{{ message.name[0] }}</span>
+          <div><strong>{{ message.name }}</strong><small>{{ message.email }}{% if message.phone %} · {{ message.phone }}{% endif %}</small></div>
+        </div>
+        <span class="badge text-bg-{{ 'warning' if not message.is_read else 'light' }}">{{ 'Unread' if not message.is_read else 'Read' }}</span>
+      </div>
+      <div class="article-body">
+        {% for paragraph in message.message.split('\n\n') %}
+          <p>{{ paragraph }}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel mb-4">
+      <h4 class="panel-title"><i class="bi bi-send me-2"></i>Reply</h4>
+      <div class="profile-detail-list">
+        <div><span>Email</span><strong>{{ message.email }}</strong></div>
+        <div><span>Phone</span><strong>{{ message.phone or '—' }}</strong></div>
+        <div><span>Received</span><strong>{{ message.created_at | datefmt }}</strong></div>
+      </div>
+      <a class="btn btn-brand w-100 mt-3" href="mailto:{{ message.email }}?subject=Re: {{ message.subject | urlencode }}"><i class="bi bi-envelope me-1"></i>Reply by email</a>
+      {% if message.phone %}
+        <a class="btn btn-outline-secondary w-100 mt-2" href="tel:{{ message.phone }}"><i class="bi bi-telephone me-1"></i>Call {{ message.name.split()[0] }}</a>
+      {% endif %}
+    </div>
+    <div class="panel">
+      <h4 class="panel-title"><i class="bi bi-info-circle me-2"></i>Note</h4>
+      <p class="text-muted small mb-0">Replies are sent from your own email client, so a copy is kept in your sent items.</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

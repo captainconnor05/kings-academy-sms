@@ -1,0 +1,101 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import field %}
+{% block title %}{{ 'Edit fee structure' if structure else 'Add fee structure' }} — {{ school.name }}{% endblock %}
+{% block page_title %}Fee structure{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>{{ 'Edit fee structure' if structure else 'Add fee structure' }}</h1>
+    <p>{{ structure.school_class.name ~ ' · ' ~ structure.term.label if structure else 'Set the fees charged per class and term.' }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('fees.structures') }}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="panel">
+        <h4 class="panel-title"><i class="bi bi-wallet2 me-2"></i>Fee details</h4>
+        <div class="row g-3">
+          <div class="col-md-6">{{ field(form.class_id) }}</div>
+          <div class="col-md-6">{{ field(form.term_id) }}</div>
+          <div class="col-md-6">{{ field(form.tuition, placeholder="0.00") }}</div>
+          <div class="col-md-6">{{ field(form.feeding, placeholder="0.00") }}</div>
+          <div class="col-md-6">{{ field(form.transport, placeholder="0.00") }}</div>
+          <div class="col-md-6">{{ field(form.other, placeholder="0.00") }}</div>
+        </div>
+
+        <hr class="my-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h5 class="mb-1">Extra charges</h5>
+            <p class="text-muted small mb-0">Add charges that are specific to this class or term, such as PTA, exams, uniform or textbooks.</p>
+          </div>
+          <button class="btn btn-sm btn-outline-secondary" type="button" id="add-extra-charge"><i class="bi bi-plus-lg me-1"></i>Add charge</button>
+        </div>
+        <div id="extra-charges">
+          {% for row in extra_rows %}
+            <div class="row g-2 align-items-end extra-charge-row mb-2">
+              <div class="col-md-7">
+                <label class="form-label">Charge name</label>
+                <input class="form-control" type="text" name="extra_name" value="{{ row.name }}" maxlength="80" placeholder="e.g. PTA">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Amount</label>
+                <input class="form-control" type="number" name="extra_amount" value="{{ row.amount }}" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+              </div>
+              <div class="col-md-2">
+                <button class="btn btn-outline-danger w-100" type="button" data-remove-extra title="Remove charge"><i class="bi bi-trash"></i></button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-info-circle me-2"></i>How it works</h4>
+        <p class="text-muted small mb-0">The fixed fees and all extra charges are added together and billed to every active learner in the class when you generate invoices for the term.</p>
+      </div>
+      <div class="panel">
+        <h4 class="panel-title"><i class="bi bi-check2-circle me-2"></i>Save</h4>
+        <button class="btn btn-brand w-100" type="submit"><i class="bi bi-save me-1"></i>{{ 'Update structure' if structure else 'Create structure' }}</button>
+        <a class="btn btn-outline-secondary w-100 mt-2" href="{{ url_for('fees.structures') }}">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var list = document.getElementById("extra-charges");
+    var addButton = document.getElementById("add-extra-charge");
+    if (!list || !addButton) return;
+
+    function addRow() {
+      var row = document.createElement("div");
+      row.className = "row g-2 align-items-end extra-charge-row mb-2";
+      row.innerHTML =
+        '<div class="col-md-7"><label class="form-label">Charge name</label>' +
+        '<input class="form-control" type="text" name="extra_name" maxlength="80" placeholder="e.g. PTA"></div>' +
+        '<div class="col-md-3"><label class="form-label">Amount</label>' +
+        '<input class="form-control" type="number" name="extra_amount" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>' +
+        '<div class="col-md-2"><button class="btn btn-outline-danger w-100" type="button" data-remove-extra title="Remove charge"><i class="bi bi-trash"></i></button></div>';
+      list.appendChild(row);
+      var input = row.querySelector('input[name="extra_name"]');
+      if (input) input.focus();
+    }
+
+    addButton.addEventListener("click", addRow);
+    list.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-remove-extra]");
+      if (button) button.closest(".extra-charge-row").remove();
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Subjects — {{ school.name }}{% endblock %}
+{% block page_title %}Subjects{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Subjects</h1>
+    <p>{{ total }} subjects across all levels</p>
+  </div>
+  {% if current_user.can_manage %}
+    <a class="btn btn-brand" href="{{ url_for('academics.subject_create') }}"><i class="bi bi-plus-lg me-1"></i>Add subject</a>
+  {% endif %}
+</div>
+
+{% if total %}
+  <div class="row g-4">
+    {% for level, items in grouped.items() %}
+      {% if items %}
+        <div class="col-lg-6">
+          <div class="panel h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h4 class="panel-title mb-0">{{ level }}</h4>
+              <span class="badge text-bg-light">{{ items|length }} subject(s)</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-clean table-sm align-middle mb-0">
+                <thead><tr><th>Subject</th><th>Code</th><th>Status</th>{% if current_user.can_manage %}<th class="text-end">Actions</th>{% endif %}</tr></thead>
+                <tbody>
+                  {% for subject in items %}
+                    <tr>
+                      <td><strong>{{ subject.name }}</strong></td>
+                      <td><code>{{ subject.code }}</code></td>
+                      <td><span class="badge text-bg-{{ 'success' if subject.active else 'secondary' }}">{{ 'Active' if subject.active else 'Inactive' }}</span></td>
+                      {% if current_user.can_manage %}
+                        <td class="text-end">
+                          <div class="d-inline-flex gap-1">
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('academics.subject_edit', subject_id=subject.id) }}" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <form method="post" action="{{ url_for('academics.subject_delete', subject_id=subject.id) }}" data-confirm="Delete {{ subject.name }}?">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                              <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+                            </form>
+                          </div>
+                        </td>
+                      {% endif %}
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="panel">{{ empty_state('bi-journal-bookmark', 'No subjects yet', 'Add subjects to begin recording results.') }}</div>
+{% endif %}
+
+{% endblock %}

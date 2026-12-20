@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Gallery — {{ school.name }}{% endblock %}
+{% block page_title %}Gallery{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Gallery</h1>
+    <p>{{ images|length }} image(s) · shown on the public website</p>
+  </div>
+  {% if current_user.can_manage %}
+    <a class="btn btn-brand" href="{{ url_for('content.gallery_create') }}"><i class="bi bi-plus-lg me-1"></i>Add image</a>
+  {% endif %}
+</div>
+
+{% if images %}
+  <div class="row g-4">
+    {% for image in images %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="panel h-100 d-flex flex-column">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden mb-3" style="background: var(--brand-soft);">
+            <img src="{{ image.image }}" alt="{{ image.title }}" style="object-fit: cover;" loading="lazy">
+          </div>
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <h4 class="mb-1" style="font-size: 1rem;">{{ image.title }}</h4>
+              <span class="badge text-bg-light">{{ image.category }}</span>
+            </div>
+            <span class="text-muted small">#{{ image.order_index }}</span>
+          </div>
+          {% if image.caption %}<p class="text-muted small mt-2 mb-0">{{ image.caption }}</p>{% endif %}
+          {% if current_user.can_manage %}
+            <div class="d-flex gap-2 mt-3 pt-3 border-top">
+              <a class="btn btn-sm btn-outline-secondary flex-grow-1" href="{{ url_for('content.gallery_edit', image_id=image.id) }}"><i class="bi bi-pencil me-1"></i>Edit</a>
+              <form method="post" action="{{ url_for('content.gallery_delete', image_id=image.id) }}" data-confirm="Delete '{{ image.title }}' from the gallery?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="panel">{{ empty_state('bi-images', 'No images yet', 'Add photos of campus life, classrooms, sports and events.') }}</div>
+{% endif %}
+
+{% endblock %}

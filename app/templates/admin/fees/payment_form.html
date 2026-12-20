@@ -1,0 +1,51 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import field %}
+{% block title %}Correct payment — {{ school.name }}{% endblock %}
+{% block page_title %}Correct payment{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Correct payment</h1>
+    <p>{{ invoice.student.full_name }} &middot; {{ invoice.term.label }} &middot; Invoice #{{ invoice.id }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('fees.invoice_detail', invoice_id=invoice.id) }}"><i class="bi bi-arrow-left me-1"></i>Back to invoice</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel">
+      <h4 class="panel-title"><i class="bi bi-pencil-square me-2"></i>Payment details</h4>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-12">{{ field(form.amount, placeholder="0.00") }}</div>
+          <div class="col-md-6">{{ field(form.method) }}</div>
+          <div class="col-md-6">{{ field(form.paid_on) }}</div>
+          <div class="col-12">{{ field(form.reference, placeholder="Receipt or reference number") }}</div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button class="btn btn-brand" type="submit"><i class="bi bi-check2-circle me-1"></i>{{ form.submit.label.text }}</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('fees.invoice_detail', invoice_id=invoice.id) }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel mb-4">
+      <h4 class="panel-title"><i class="bi bi-receipt me-2"></i>Invoice summary</h4>
+      <div class="profile-detail-list">
+        <div><span>Invoice amount</span><strong>{{ invoice.amount | money }}</strong></div>
+        <div><span>Other payments</span><strong>{{ other_paid | money }}</strong></div>
+        <div><span>Maximum for this payment</span><strong>{{ max_allowed | money }}</strong></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h4 class="panel-title"><i class="bi bi-info-circle me-2"></i>Correcting a mistake</h4>
+      <p class="text-muted small mb-0">Change the amount, method, reference or date here if this payment was recorded against the right learner. If it belongs to a different learner, use <strong>Delete</strong> on the invoice instead, then record it on the correct learner's invoice.</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

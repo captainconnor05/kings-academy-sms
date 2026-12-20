@@ -1,0 +1,144 @@
+{% extends "admin/base.html" %}
+{% block title %}Report card — {{ student.full_name }}{% endblock %}
+{% block page_title %}Report card{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Terminal report</h1>
+    <p>{{ student.full_name }} · {{ student.school_class.name }} · {{ term.label }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('students.profile', student_id=student.id) }}"><i class="bi bi-arrow-left me-1"></i>Student profile</a>
+    <form method="get" action="{{ url_for('results.report_card', student_id=student.id) }}" class="d-flex gap-2">
+      <select class="form-select form-select-sm" name="term_id" onchange="this.form.submit()">
+        {% for item in terms %}
+          <option value="{{ item.id }}" {{ 'selected' if item.id == term.id }}>{{ item.label }}</option>
+        {% endfor %}
+      </select>
+      <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">View</button></noscript>
+    </form>
+    <a class="btn btn-outline-primary" href="{{ url_for('results.report_card_word', student_id=student.id, term_id=term.id) }}"><i class="bi bi-file-earmark-word me-1"></i>Word</a>
+    <button class="btn btn-brand" type="button" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-4 border-bottom">
+    <div class="d-flex align-items-center gap-3">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="{{ school.name }} logo" width="56" height="56">
+      <div>
+        <h3 class="mb-0">{{ school.name }}</h3>
+        <small class="text-muted">{{ school.address }}</small><br>
+        <small class="text-muted">{{ school.phone }} · {{ school.email }}</small>
+      </div>
+    </div>
+    <div class="text-end">
+      <span class="eyebrow mb-1">Terminal report</span>
+      <div class="fw-semibold">{{ term.label }}</div>
+      <small class="text-muted">Issued {{ today.strftime('%d %b %Y') }}</small>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong>{{ student.full_name }}</strong><span>Learner</span></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong>{{ student.admission_no }}</strong><span>Admission number</span></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong>{{ student.school_class.name }}</strong><span>Class</span></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong>{{ term.label }}</strong><span>Academic term</span></div></div>
+  </div>
+
+  {% if results %}
+    {% set tones = {'A': 'success', 'B': 'info', 'C': 'primary', 'D': 'warning', 'E': 'secondary', 'F': 'danger'} %}
+    <div class="table-responsive">
+      <table class="table table-clean align-middle">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th class="text-center">Class score (30)</th>
+            <th class="text-center">Exam score (70)</th>
+            <th class="text-center">Total (100)</th>
+            <th class="text-center">Position</th>
+            <th class="text-center">Grade</th>
+            <th>Remark</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in subject_rows %}
+            {% set result = entry.result %}
+            <tr>
+              <td><strong>{{ entry.subject.name }}</strong></td>
+              <td class="text-center">{{ result.class_score if result else '—' }}</td>
+              <td class="text-center">{{ result.exam_score if result else '—' }}</td>
+              <td class="text-center fw-semibold">{{ result.total if result else '—' }}</td>
+              <td class="text-center">{{ entry.position or '—' }}</td>
+              <td class="text-center">
+                {% if result %}
+                  <span class="badge text-bg-{{ tones.get(result.grade, 'secondary') }}">{{ result.grade }}</span>
+                {% else %}—{% endif %}
+              </td>
+              <td class="text-muted small">{{ result.remark if result else 'Not recorded' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th>Total</th>
+            <th></th>
+            <th></th>
+            <th class="text-center">{{ total }}</th>
+            <th></th>
+            <th></th>
+            <th></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="row g-3 my-4">
+      <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong>{{ average }}</strong><span>Average score</span></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong>{{ position or '—' }}{% if position %} of {{ class_size }}{% endif %}</strong><span>Position in class</span></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong>{{ attendance_total }}</strong><span>Days recorded</span></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong>{{ '%.0f'|format((((attendance.Present + attendance.Late) / attendance_total) * 100) if attendance_total else 0) }}%</strong><span>Attendance rate</span></div></div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="panel h-100 mb-0">
+          <h4 class="panel-title"><i class="bi bi-chat-left-text me-2"></i>Teacher's remark</h4>
+          <p class="mb-0 text-muted">{{ remark }}</p>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="panel h-100 mb-0">
+          <h4 class="panel-title"><i class="bi bi-list-check me-2"></i>Grading scale</h4>
+          <div class="d-flex flex-wrap gap-2">
+            {% for lower, letter, label in grade_scale %}
+              <span class="chip">{{ letter }} · {{ lower }}%+ · {{ label }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"><i class="bi bi-file-earmark-text"></i></div>
+      <h5>No results recorded</h5>
+      <p>No scores have been entered for this learner in {{ term.label }}.</p>
+    </div>
+  {% endif %}
+
+  <div class="row g-4 mt-4">
+    <div class="col-md-6">
+      <div class="border-top pt-3">
+        <small class="text-muted">Class teacher's signature</small>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="border-top pt-3 text-md-end">
+        <small class="text-muted">Head teacher's signature</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

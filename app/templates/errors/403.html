@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Access denied — {{ school.name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <div class="panel text-center py-5">
+          <div class="empty-icon"><i class="bi bi-shield-lock"></i></div>
+          <span class="eyebrow">Error 403</span>
+          <h1 class="section-title mb-2">Access denied</h1>
+          <p class="section-lead mx-auto mb-4">You do not have permission to view this page. If you believe this is a mistake, please contact the school administrator.</p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-brand" href="{{ url_for('public.index') }}"><i class="bi bi-house-door me-1"></i>Back to website</a>
+            {% if current_user.is_authenticated %}
+              <a class="btn btn-outline-secondary" href="{{ url_for('admin.dashboard') }}">Go to dashboard</a>
+            {% else %}
+              <a class="btn btn-outline-secondary" href="{{ url_for('auth.login') }}">Sign in</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

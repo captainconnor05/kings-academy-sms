@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} — {{ school.name }}{% endblock %}
+{% block description %}{{ post.summary or post.body|truncate(150) }}{% endblock %}
+{% block content %}
+
+<section class="article-hero">
+  <div class="container">
+    <nav class="crumbs crumbs-light" aria-label="breadcrumb">
+      <a href="{{ url_for('public.index') }}">Home</a><i class="bi bi-chevron-right"></i>
+      <a href="{{ url_for('public.news') }}">News &amp; Events</a><i class="bi bi-chevron-right"></i>
+      <span>{{ post.category }}</span>
+    </nav>
+    <div class="row">
+      <div class="col-lg-9">
+        <span class="badge text-bg-warning mb-3">{{ post.category }}</span>
+        <h1>{{ post.title }}</h1>
+        <div class="article-meta">
+          <span><i class="bi bi-calendar3"></i> {{ post.created_at.strftime('%d %B %Y') }}</span>
+          {% if post.author %}<span><i class="bi bi-person-fill"></i> {{ post.author.name }}</span>{% endif %}
+          {% if post.event_date %}<span><i class="bi bi-clock-fill"></i> {{ post.event_date.strftime('%d %B %Y') }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-8">
+        {% if post.image %}
+          <img src="{{ post.image }}" alt="{{ post.title }}" class="img-fluid rounded-4 shadow-sm mb-4 w-100 article-image">
+        {% endif %}
+        <div class="article-body">
+          {% for paragraph in post.body.split('\n\n') %}
+            <p>{{ paragraph }}</p>
+          {% endfor %}
+        </div>
+        <div class="article-footer">
+          <a class="btn btn-outline-secondary" href="{{ url_for('public.news') }}"><i class="bi bi-arrow-left me-2"></i>Back to news</a>
+          <div class="d-flex gap-2">
+            <span class="text-muted small align-self-center">Share:</span>
+            <a class="social-btn" href="https://www.facebook.com/sharer/sharer.php?u={{ request.url | urlencode }}" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="bi bi-facebook"></i></a>
+            <a class="social-btn" href="https://twitter.com/intent/tweet?url={{ request.url | urlencode }}&text={{ post.title | urlencode }}" target="_blank" rel="noopener" aria-label="Share on X"><i class="bi bi-twitter-x"></i></a>
+            <a class="social-btn" href="https://wa.me/?text={{ (post.title ~ ' ' ~ request.url) | urlencode }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        {% if post.event_date %}
+          <div class="panel mb-4">
+            <h4 class="panel-title"><i class="bi bi-calendar-event me-2"></i>Event details</h4>
+            <div class="event-detail-row"><i class="bi bi-calendar3"></i><div><small>Date</small><strong>{{ post.event_date.strftime('%A, %d %B %Y') }}</strong></div></div>
+            <div class="event-detail-row"><i class="bi bi-geo-alt"></i><div><small>Venue</small><strong>{{ school.short_name }} campus</strong></div></div>
+            <div class="event-detail-row"><i class="bi bi-people"></i><div><small>Who</small><strong>Learners, parents &amp; staff</strong></div></div>
+          </div>
+        {% endif %}
+        <div class="panel mb-4">
+          <h4 class="panel-title">Related posts</h4>
+          <div class="related-list">
+            {% for item in related %}
+              <a href="{{ url_for('public.news_detail', slug=item.slug) }}">
+                <img src="{{ item.image or url_for('static', filename='img/gallery-campus.svg') }}" alt="{{ item.title }}">
+                <span><strong>{{ item.title }}</strong><small>{{ item.created_at.strftime('%d %b %Y') }}</small></span>
+              </a>
+            {% else %}
+              <p class="text-muted small mb-0">No related posts yet.</p>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="cta-side">
+          <h4>Admissions are open</h4>
+          <p>Give your child a strong start from Creche to JHS 3.</p>
+          <a class="btn btn-gold w-100" href="{{ url_for('public.admissions') }}#apply">Apply now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

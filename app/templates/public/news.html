@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "macros.html" import pagination as paginate, empty_state %}
+{% block title %}News &amp; Events — {{ school.name }}{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs" aria-label="breadcrumb">
+      <a href="{{ url_for('public.index') }}">Home</a><i class="bi bi-chevron-right"></i><span>News &amp; Events</span>
+    </nav>
+    <div class="row align-items-end g-4">
+      <div class="col-lg-8">
+        <span class="eyebrow eyebrow-light">Stay connected</span>
+        <h1>News, events and school life.</h1>
+        <p>Keep up with what is happening at {{ school.name }} — from academic milestones to
+          celebrations, events and important announcements.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap gap-2 justify-content-center mb-5">
+      <a class="filter-pill {{ 'active' if not category }}" href="{{ url_for('public.news') }}">All</a>
+      {% for item in categories %}
+        <a class="filter-pill {{ 'active' if category == item }}" href="{{ url_for('public.news', category=item) }}">{{ item }}s</a>
+      {% endfor %}
+    </div>
+
+    <div class="row g-4">
+      {% for post in pagination.items %}
+        <div class="col-md-6 col-lg-4">
+          <article class="news-card h-100">
+            <a href="{{ url_for('public.news_detail', slug=post.slug) }}" class="news-image">
+              <img src="{{ post.image or url_for('static', filename='img/gallery-campus.svg') }}" alt="{{ post.title }}">
+              <span class="news-tag">{{ post.category }}</span>
+            </a>
+            <div class="news-body">
+              <span class="news-date"><i class="bi bi-calendar3 me-1"></i>{{ post.created_at.strftime('%d %b %Y') }}</span>
+              <h3><a href="{{ url_for('public.news_detail', slug=post.slug) }}">{{ post.title }}</a></h3>
+              <p>{{ post.summary or post.body|truncate(130) }}</p>
+              <a class="link-arrow" href="{{ url_for('public.news_detail', slug=post.slug) }}">Read more <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </article>
+        </div>
+      {% else %}
+        <div class="col-12">
+          {{ empty_state('bi-newspaper', 'No posts yet', 'News and events will appear here once published.') }}
+        </div>
+      {% endfor %}
+    </div>
+
+    {{ paginate(pagination) }}
+  </div>
+</section>
+
+{% endblock %}

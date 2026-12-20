@@ -1,0 +1,115 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import pagination as paginate, empty_state %}
+{% block title %}Students — {{ school.name }}{% endblock %}
+{% block page_title %}Students{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Students</h1>
+    <p>{{ pagination.total }} learner record(s) · Creche to JHS 3</p>
+  </div>
+  {% if current_user.can_view_all %}
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-secondary" href="{{ url_for('students.export', q=search, class_id=class_id, status=status) }}">
+        <i class="bi bi-download me-1"></i>Export CSV
+      </a>
+      {% if current_user.can_manage %}
+        <a class="btn btn-brand" href="{{ url_for('students.create') }}"><i class="bi bi-person-plus-fill me-1"></i>Enrol student</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-lg-4">
+      <label class="form-label">Search</label>
+      <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="search" class="form-control" name="q" value="{{ search }}" placeholder="Name or admission number">
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label">Class</label>
+      <select class="form-select" name="class_id">
+        <option value="">All classes</option>
+        {% for id, name in classes %}
+          <option value="{{ id }}" {{ 'selected' if id == class_id }}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+      <label class="form-label">Status</label>
+      <select class="form-select" name="status">
+        <option value="">All</option>
+        {% for item in ['Active', 'Graduated', 'Transferred', 'Withdrawn'] %}
+          <option value="{{ item }}" {{ 'selected' if item == status }}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-lg-3 d-flex gap-2">
+      <button class="btn btn-brand flex-grow-1" type="submit">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('students.index') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  {% if pagination.items %}
+    <div class="table-responsive">
+      <table class="table table-clean align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Learner</th>
+            <th>Class</th>
+            <th>Gender / Age</th>
+            <th>Guardian</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in pagination.items %}
+            <tr>
+              <td>
+                <div class="table-person">
+                  <span class="avatar-initials avatar-sm">{{ student.first_name[0] }}{{ student.last_name[0] }}</span>
+                  <div>
+                    <a href="{{ url_for('students.profile', student_id=student.id) }}"><strong>{{ student.full_name }}</strong></a>
+                    <small>{{ student.admission_no }}</small>
+                  </div>
+                </div>
+              </td>
+              <td>{{ student.school_class.name }}</td>
+              <td>{{ student.gender or '—' }}{% if student.age %} · {{ student.age }} yrs{% endif %}</td>
+              <td>
+                {% if student.guardian_name %}
+                  <div class="table-person-text"><strong>{{ student.guardian_name }}</strong><small>{{ student.guardian_phone or '' }}</small></div>
+                {% else %}—{% endif %}
+              </td>
+              <td><span class="badge text-bg-{{ 'success' if student.status == 'Active' else 'secondary' }}">{{ student.status }}</span></td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('students.profile', student_id=student.id) }}" title="View"><i class="bi bi-eye"></i></a>
+                  {% if current_user.can_manage %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('students.edit', student_id=student.id) }}" title="Edit"><i class="bi bi-pencil"></i></a>
+                    <form method="post" action="{{ url_for('students.delete', student_id=student.id) }}" data-confirm="Delete {{ student.full_name }} and all related records? This cannot be undone.">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ paginate(pagination) }}
+  {% else %}
+    {{ empty_state('bi-people', 'No students found', 'Try adjusting your filters or enrol a new student.') }}
+  {% endif %}
+</div>
+
+{% endblock %}

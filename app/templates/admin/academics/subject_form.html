@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import field, checkbox %}
+{% block title %}{{ 'Edit subject' if subject else 'Add subject' }} — {{ school.name }}{% endblock %}
+{% block page_title %}{{ 'Edit subject' if subject else 'Add subject' }}{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>{{ 'Edit subject' if subject else 'Add a subject' }}</h1>
+    <p>{{ subject.name ~ ' · ' ~ subject.level if subject else 'Subjects are linked to a level and used for results entry.' }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('academics.subjects') }}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel">
+      <h4 class="panel-title"><i class="bi bi-journal-bookmark me-2"></i>Subject details</h4>
+      <form method="post" novalidate class="mt-3">
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-md-8">{{ field(form.name, placeholder="e.g. Integrated Science") }}</div>
+          <div class="col-md-4">{{ field(form.code, placeholder="e.g. JHS-SCI") }}</div>
+          <div class="col-md-8">{{ field(form.level) }}</div>
+          <div class="col-md-4 d-flex align-items-end">{{ checkbox(form.active) }}</div>
+        </div>
+        <button class="btn btn-brand" type="submit"><i class="bi bi-save me-1"></i>{{ 'Update subject' if subject else 'Add subject' }}</button>
+        <a class="btn btn-outline-secondary ms-2" href="{{ url_for('academics.subjects') }}">Cancel</a>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <h4 class="panel-title"><i class="bi bi-info-circle me-2"></i>Guidance</h4>
+      <ul class="check-list small mt-3">
+        <li><i class="bi bi-check-circle-fill"></i> Subject codes must be unique across the school.</li>
+        <li><i class="bi bi-check-circle-fill"></i> Results can only be entered for subjects matching a class level.</li>
+        <li><i class="bi bi-check-circle-fill"></i> Inactive subjects are hidden from new results entry.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

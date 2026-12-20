@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import field %}
+{% block title %}{{ 'Edit student' if student else 'Enrol student' }} — {{ school.name }}{% endblock %}
+{% block page_title %}{{ 'Edit student' if student else 'Enrol student' }}{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>{{ 'Edit student' if student else 'Enrol a new student' }}</h1>
+    <p>{{ student.full_name ~ ' · ' ~ student.admission_no if student else 'Add a learner to the school register.' }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('students.profile', student_id=student.id) if student else url_for('students.index') }}">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+</div>
+
+<form method="post" class="uppercase-names" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-person-vcard me-2"></i>Learner details</h4>
+        <div class="row g-3 mt-1">
+          <div class="col-md-4">{{ field(form.first_name, placeholder="First name") }}</div>
+          <div class="col-md-4">{{ field(form.last_name, placeholder="Surname") }}</div>
+          <div class="col-md-4">{{ field(form.other_names, placeholder="Other names (optional)") }}</div>
+          <div class="col-md-4">{{ field(form.gender) }}</div>
+          <div class="col-md-4">{{ field(form.date_of_birth) }}</div>
+          <div class="col-md-4">{{ field(form.class_id) }}</div>
+        </div>
+      </div>
+
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-people me-2"></i>Parent / guardian</h4>
+        <div class="row g-3 mt-1">
+          <div class="col-md-6">{{ field(form.guardian_name, placeholder="Full name") }}</div>
+          <div class="col-md-6">{{ field(form.guardian_phone, placeholder="+233 ...") }}</div>
+          <div class="col-md-12">{{ field(form.guardian_email, placeholder="Email address (optional)") }}</div>
+          <div class="col-12">{{ field(form.address, placeholder="Residential address") }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panel mb-4">
+        <h4 class="panel-title"><i class="bi bi-clipboard-check me-2"></i>Enrollment</h4>
+        <div class="mt-3">
+          {% if student %}
+            <div class="mini-stat mb-3"><strong>{{ student.admission_no }}</strong><span>Admission number</span></div>
+          {% else %}
+            <div class="info-note mb-3"><i class="bi bi-info-circle"></i><div><strong>Admission number</strong><span>Generated automatically when you save.</span></div></div>
+          {% endif %}
+          {{ field(form.status) }}
+          {{ field(form.date_admitted) }}
+        </div>
+      </div>
+      <div class="panel">
+        <h4 class="panel-title"><i class="bi bi-check2-circle me-2"></i>Save changes</h4>
+        <p class="text-muted small">Review the details before saving the learner record.</p>
+        <button class="btn btn-brand w-100" type="submit"><i class="bi bi-save me-1"></i>{{ 'Update student' if student else 'Enrol student' }}</button>
+        <a class="btn btn-outline-secondary w-100 mt-2" href="{{ url_for('students.profile', student_id=student.id) if student else url_for('students.index') }}">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+{% endblock %}

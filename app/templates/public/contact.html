@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "macros.html" import field %}
+{% block title %}Contact us — {{ school.name }}{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs" aria-label="breadcrumb">
+      <a href="{{ url_for('public.index') }}">Home</a><i class="bi bi-chevron-right"></i><span>Contact</span>
+    </nav>
+    <div class="row align-items-end g-4">
+      <div class="col-lg-8">
+        <span class="eyebrow eyebrow-light">We're here to help</span>
+        <h1>Get in touch with {{ school.short_name }}.</h1>
+        <p>Whether you have a question about admissions, fees or school life, our team would
+          be delighted to hear from you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4 mb-5">
+      <div class="col-md-6 col-lg-3">
+        <div class="contact-card"><span class="contact-icon"><i class="bi bi-telephone-fill"></i></span><h4>Call us</h4><a href="tel:{{ school.phone }}">{{ school.phone }}</a>{% if school.phone_alt %}<br><a href="tel:{{ school.phone_alt }}">{{ school.phone_alt }}</a>{% endif %}<p>{{ school.working_hours }}</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="contact-card"><span class="contact-icon"><i class="bi bi-envelope-fill"></i></span><h4>Email us</h4><a href="mailto:{{ school.email }}">{{ school.email }}</a><p>We reply within two working days.</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="contact-card"><span class="contact-icon"><i class="bi bi-geo-alt-fill"></i></span><h4>Visit us</h4><p class="mb-0">{{ school.address }}</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="contact-card"><span class="contact-icon"><i class="bi bi-clock-fill"></i></span><h4>Office hours</h4><p class="mb-0">{{ school.working_hours }}</p></div>
+      </div>
+    </div>
+
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <div class="form-card">
+          <h3 class="mb-1">Send us a message</h3>
+          <p class="text-muted mb-4">Fill in the form and a member of our team will get back to you.</p>
+          <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">{{ field(form.name, placeholder="Your full name") }}</div>
+              <div class="col-md-6">{{ field(form.email, placeholder="you@example.com") }}</div>
+              <div class="col-md-6">{{ field(form.phone, placeholder="+233 ...") }}</div>
+              <div class="col-md-6">{{ field(form.subject, placeholder="How can we help?") }}</div>
+              <div class="col-12">{{ field(form.message, placeholder="Write your message here") }}</div>
+            </div>
+            <button class="btn btn-brand btn-lg w-100" type="submit"><i class="bi bi-send-fill me-2"></i>Send message</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="map-panel">
+          <div class="map-art">
+            <i class="bi bi-geo-alt-fill"></i>
+            <span>{{ school.name }}</span>
+          </div>
+          <div class="map-body">
+            <h4>Find our campus</h4>
+            <p>{{ school.address }}</p>
+            <a class="btn btn-outline-secondary w-100" href="https://www.google.com/maps/search/?api=1&query={{ school.address | urlencode }}" target="_blank" rel="noopener">
+              <i class="bi bi-map me-2"></i>Open in Google Maps
+            </a>
+          </div>
+        </div>
+        <div class="info-note mt-4">
+          <i class="bi bi-car-front-fill"></i>
+          <div><strong>Parking &amp; access</strong><span>Visitor parking is available on site. Please report to the front office on arrival.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

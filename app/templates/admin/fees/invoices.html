@@ -1,0 +1,124 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Invoices &amp; payments — {{ school.name }}{% endblock %}
+{% block page_title %}Invoices &amp; payments{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Invoices &amp; payments</h1>
+    <p>{{ term.label if term else 'All terms' }} · {{ summary.count }} invoice(s)</p>
+  </div>
+  {% if current_user.can_manage %}
+    <a class="btn btn-brand" href="{{ url_for('fees.generate') }}"><i class="bi bi-receipt-cutoff me-1"></i>Generate invoices</a>
+  {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-navy"><i class="bi bi-receipt"></i></span>
+      <div><span class="stat-label">Billed</span><strong class="stat-value">{{ summary.billed | money }}</strong><small class="stat-trend">{{ summary.count }} invoice(s)</small></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-teal"><i class="bi bi-cash-coin"></i></span>
+      <div><span class="stat-label">Collected</span><strong class="stat-value">{{ summary.collected | money }}</strong><small class="stat-trend">Payments received</small></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-rose"><i class="bi bi-exclamation-circle"></i></span>
+      <div><span class="stat-label">Outstanding</span><strong class="stat-value">{{ summary.outstanding | money }}</strong><small class="stat-trend">Still to collect</small></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-gold"><i class="bi bi-graph-up-arrow"></i></span>
+      <div><span class="stat-label">Collection rate</span><strong class="stat-value">{{ '%.0f'|format((summary.collected / summary.billed * 100) if summary.billed else 0) }}%</strong><small class="stat-trend">Of total billed</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label">Term</label>
+      <select class="form-select" name="term_id">
+        <option value="">All terms</option>
+        {% for item in terms %}
+          <option value="{{ item.id }}" {{ 'selected' if term and item.id == term.id }}>{{ item.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label">Class</label>
+      <select class="form-select" name="class_id">
+        <option value="">All classes</option>
+        {% for id, name in classes %}
+          <option value="{{ id }}" {{ 'selected' if id == class_id }}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label">Status</label>
+      <select class="form-select" name="status">
+        <option value="">All statuses</option>
+        {% for item in ['Paid', 'Part payment', 'Unpaid'] %}
+          <option value="{{ item }}" {{ 'selected' if item == status }}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3 d-flex gap-2">
+      <button class="btn btn-brand flex-grow-1" type="submit">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('fees.invoices') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  {% if invoices %}
+    <div class="table-responsive">
+      <table class="table table-clean align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Learner</th>
+            <th>Class</th>
+            <th>Term</th>
+            <th class="text-end">Billed</th>
+            <th class="text-end">Paid</th>
+            <th class="text-end">Balance</th>
+            <th>Status</th>
+            <th class="text-end"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for invoice in invoices %}
+            <tr>
+              <td>
+                <div class="table-person">
+                  <span class="avatar-initials avatar-sm">{{ invoice.student.first_name[0] }}{{ invoice.student.last_name[0] }}</span>
+                  <div><strong>{{ invoice.student.full_name }}</strong><small>{{ invoice.student.admission_no }}</small></div>
+                </div>
+              </td>
+              <td>{{ invoice.student.school_class.name }}</td>
+              <td>{{ invoice.term.label }}</td>
+              <td class="text-end">{{ invoice.amount | money }}</td>
+              <td class="text-end text-success">{{ invoice.amount_paid | money }}</td>
+              <td class="text-end fw-semibold">{{ invoice.balance | money }}</td>
+              <td><span class="badge text-bg-{{ invoice.status_css }}">{{ invoice.status }}</span></td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('fees.invoice_detail', invoice_id=invoice.id) }}">View</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ empty_state('bi-receipt', 'No invoices found', 'Generate invoices for a class and term to start billing learners.') }}
+  {% endif %}
+</div>
+
+{% endblock %}

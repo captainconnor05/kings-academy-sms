@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="Classroom with desks and a board">
+  <defs>
+    <linearGradient id="ccbg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef9f6"/>
+      <stop offset="1" stop-color="#f8fbf3"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#ccbg)"/>
+  <rect x="90" y="52" width="300" height="180" rx="12" fill="#0f2a43" opacity=".08"/>
+  <rect x="78" y="40" width="300" height="180" rx="12" fill="#0f766e"/>
+  <g stroke="#d9f7ef" stroke-width="6" stroke-linecap="round" opacity=".85">
+    <path d="M108 84h128"/>
+    <path d="M108 112h196"/>
+    <path d="M108 140h150"/>
+    <path d="M108 168h88"/>
+  </g>
+  <rect x="430" y="70" width="130" height="150" rx="10" fill="#f5b301" opacity=".9"/>
+  <path d="M462 70v150M528 70v150" stroke="#fff" stroke-opacity=".35" stroke-width="6"/>
+  <g>
+    <rect x="110" y="272" width="150" height="18" rx="6" fill="#7a5230"/>
+    <rect x="128" y="290" width="12" height="60" rx="5" fill="#5c3d24"/>
+    <rect x="230" y="290" width="12" height="60" rx="5" fill="#5c3d24"/>
+    <rect x="150" y="252" width="70" height="20" rx="5" fill="#fff" stroke="#d8e6e1" stroke-width="3"/>
+    <rect x="250" y="222" width="34" height="24" rx="4" fill="#ef4444"/>
+  </g>
+  <g>
+    <rect x="360" y="288" width="150" height="18" rx="6" fill="#7a5230"/>
+    <rect x="378" y="306" width="12" height="58" rx="5" fill="#5c3d24"/>
+    <rect x="480" y="306" width="12" height="58" rx="5" fill="#5c3d24"/>
+    <rect x="400" y="268" width="70" height="20" rx="5" fill="#fff" stroke="#d8e6e1" stroke-width="3"/>
+  </g>
+  <rect x="0" y="372" width="640" height="48" fill="#dcefe9"/>
+  <path d="M0 372h640" stroke="#c6eee4" stroke-width="4"/>
+  <g fill="#0f766e" opacity=".85">
+    <circle cx="520" cy="250" r="26"/>
+    <path d="M494 330c0-22 12-38 26-38s26 16 26 38Z"/>
+  </g>
+</svg>

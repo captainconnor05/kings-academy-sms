@@ -1,0 +1,62 @@
+{% macro field(f, placeholder="", help=None) %}
+  {% set cls = "form-select" if f.type == "SelectField" else "form-control" %}
+  <div class="mb-3">
+    {{ f.label(class="form-label") }}
+    {% if f.type == "TextAreaField" %}
+      {{ f(class=cls + (" is-invalid" if f.errors else ""), placeholder=placeholder, rows=4) }}
+    {% elif f.type == "BooleanField" %}
+      <div class="form-check">
+        {{ f(class="form-check-input") }}
+        {{ f.label(class="form-check-label") }}
+      </div>
+    {% else %}
+      {{ f(class=cls + (" is-invalid" if f.errors else ""), placeholder=placeholder) }}
+    {% endif %}
+    {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+    {% for error in f.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro checkbox(f) %}
+  <div class="form-check mb-3">
+    {{ f(class="form-check-input") }}
+    {{ f.label(class="form-check-label") }}
+    {% for error in f.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro badge(text, css="secondary") %}
+  <span class="badge text-bg-{{ css }}">{{ text }}</span>
+{% endmacro %}
+
+{% macro pagination(p) %}
+  {% if p.pages > 1 %}
+    <nav class="mt-4" aria-label="Pagination">
+      <ul class="pagination pagination-sm justify-content-center mb-0">
+        <li class="page-item {{ 'disabled' if not p.has_prev }}">
+          <a class="page-link" href="{{ page_url(p.prev_num) if p.has_prev else '#' }}">Previous</a>
+        </li>
+        {% for number in p.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+          {% if number %}
+            <li class="page-item {{ 'active' if number == p.page }}">
+              <a class="page-link" href="{{ page_url(number) }}">{{ number }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+        <li class="page-item {{ 'disabled' if not p.has_next }}">
+          <a class="page-link" href="{{ page_url(p.next_num) if p.has_next else '#' }}">Next</a>
+        </li>
+      </ul>
+    </nav>
+  {% endif %}
+{% endmacro %}
+
+{% macro empty_state(icon, title, text) %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi {{ icon }}"></i></div>
+    <h5>{{ title }}</h5>
+    <p>{{ text }}</p>
+  </div>
+{% endmacro %}

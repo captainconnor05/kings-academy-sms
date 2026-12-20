@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import pagination as paginate, empty_state %}
+{% block title %}Messages — {{ school.name }}{% endblock %}
+{% block page_title %}Messages{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Messages</h1>
+    <p>{{ pagination.total }} message(s) · {{ unread_count }} unread</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary {{ 'active' if unread_only }}" href="{{ url_for('content.messages', unread='1' if not unread_only else none) }}">
+      <i class="bi bi-envelope me-1"></i>{{ 'Show all' if unread_only else 'Unread only' }}
+    </a>
+    {% if current_user.can_manage and unread_count %}
+      <form method="post" action="{{ url_for('content.messages_read_all') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-brand" type="submit"><i class="bi bi-check2-all me-1"></i>Mark all read</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel">
+  {% if pagination.items %}
+    <div class="table-responsive">
+      <table class="table table-clean align-middle mb-0">
+        <thead><tr><th>From</th><th>Subject</th><th>Received</th><th>Status</th><th class="text-end"></th></tr></thead>
+        <tbody>
+          {% for message in pagination.items %}
+            <tr>
+              <td>
+                <div class="table-person">
+                  <span class="avatar-initials avatar-sm">{{ message.name[0] }}</span>
+                  <div><strong>{{ message.name }}</strong><small>{{ message.email }}</small></div>
+                </div>
+              </td>
+              <td>
+                <div class="table-person-text">
+                  <strong>{{ message.subject }}</strong>
+                  <small>{{ message.message | truncate(70) }}</small>
+                </div>
+              </td>
+              <td>{{ message.created_at | datetimefmt }}</td>
+              <td>
+                <span class="badge text-bg-{{ 'warning' if not message.is_read else 'light' }}">{{ 'Unread' if not message.is_read else 'Read' }}</span>
+              </td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('content.message_detail', message_id=message.id) }}">Open</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ paginate(pagination) }}
+  {% else %}
+    {{ empty_state('bi-chat-left-text', 'No messages', 'Messages sent through the contact form will appear here.') }}
+  {% endif %}
+</div>
+
+{% endblock %}

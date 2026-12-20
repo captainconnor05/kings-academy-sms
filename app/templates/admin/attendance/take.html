@@ -1,0 +1,104 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Take attendance — {{ school.name }}{% endblock %}
+{% block page_title %}Take attendance{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Take attendance</h1>
+    <p>{{ selected_date.strftime('%A, %d %B %Y') }}{% if school_class %} · {{ school_class.name }}{% endif %}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('attendance.index', class_id=school_class.id if school_class else none, date=selected_date.isoformat()) }}">
+    <i class="bi bi-arrow-left me-1"></i>Back to register
+  </a>
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-sm-6 col-lg-4">
+      <label class="form-label">Class</label>
+      <select class="form-select" name="class_id">
+        {% for item in classes %}
+          <option value="{{ item.id }}" {{ 'selected' if school_class and item.id == school_class.id }}>{{ item.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <label class="form-label">Date</label>
+      <input type="date" class="form-control" name="date" value="{{ selected_date.isoformat() }}" max="{{ today.isoformat() }}">
+    </div>
+    <div class="col-lg-4 d-flex gap-2">
+      <button class="btn btn-outline-secondary flex-grow-1" type="submit">Load register</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('attendance.index') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% if school_class and students %}
+  <form method="post" action="{{ url_for('attendance.take') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="class_id" value="{{ school_class.id }}">
+    <input type="hidden" name="date" value="{{ selected_date.isoformat() }}">
+    {% if not current_user.can_edit_academics %}
+      <div class="alert alert-info">Read-only view. Only teachers, the headmaster or an administrator can change attendance.</div>
+    {% endif %}
+    <fieldset {{ 'disabled' if not current_user.can_edit_academics }}>
+    <div class="panel">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h4 class="panel-title mb-1">{{ school_class.name }} register</h4>
+          <p class="text-muted small mb-0">{{ students|length }} active learner(s). Marks default to present.</p>
+        </div>
+        {% if current_user.can_edit_academics %}
+          <button class="btn btn-brand" type="submit"><i class="bi bi-save me-1"></i>Save attendance</button>
+        {% endif %}
+      </div>
+      {% set tones = {'Present': 'success', 'Absent': 'danger', 'Late': 'warning', 'Excused': 'secondary'} %}
+      <div class="table-responsive">
+        <table class="table table-clean align-middle mb-0">
+          <thead>
+            <tr><th>Learner</th><th>Status</th><th>Note</th></tr>
+          </thead>
+          <tbody>
+            {% for student in students %}
+              {% set record = records.get(student.id) %}
+              {% set current_status = record.status if record else 'Present' %}
+              <tr>
+                <td>
+                  <div class="table-person">
+                    <span class="avatar-initials avatar-sm">{{ student.first_name[0] }}{{ student.last_name[0] }}</span>
+                    <div><strong>{{ student.full_name }}</strong><small>{{ student.admission_no }}</small></div>
+                  </div>
+                </td>
+                <td>
+                  <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Attendance status for {{ student.full_name }}">
+                    {% for status in statuses %}
+                      <input type="radio" class="btn-check" name="status_{{ student.id }}" id="status{{ student.id }}{{ loop.index }}" value="{{ status }}" {{ 'checked' if current_status == status }}>
+                      <label class="btn btn-outline-{{ tones.get(status, 'secondary') }}" for="status{{ student.id }}{{ loop.index }}">{{ status }}</label>
+                    {% endfor %}
+                  </div>
+                </td>
+                <td>
+                  <input type="text" class="form-control form-control-sm" name="note_{{ student.id }}" value="{{ record.note if record and record.note else '' }}" placeholder="Optional note" maxlength="200">
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if current_user.can_edit_academics %}
+        <div class="d-flex justify-content-end mt-3">
+          <button class="btn btn-brand" type="submit"><i class="bi bi-save me-1"></i>Save attendance</button>
+        </div>
+      {% endif %}
+    </div>
+    </fieldset>
+  </form>
+{% elif school_class %}
+  <div class="panel">{{ empty_state('bi-people', 'No active learners', 'Enrol learners into this class before taking attendance.') }}</div>
+{% else %}
+  <div class="panel">{{ empty_state('bi-building', 'No classes yet', 'Create a class before recording attendance.') }}</div>
+{% endif %}
+
+{% endblock %}

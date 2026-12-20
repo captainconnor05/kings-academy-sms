@@ -1,0 +1,87 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import pagination as paginate, empty_state %}
+{% block title %}Announcements — {{ school.name }}{% endblock %}
+{% block page_title %}Announcements{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Announcements</h1>
+    <p>{{ pagination.total }} post(s) · news, events and notices</p>
+  </div>
+  {% if current_user.can_manage %}
+    <a class="btn btn-brand" href="{{ url_for('content.announcement_create') }}"><i class="bi bi-plus-lg me-1"></i>New post</a>
+  {% endif %}
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-lg-5">
+      <label class="form-label">Search</label>
+      <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="search" class="form-control" name="q" value="{{ search }}" placeholder="Title or summary">
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label">Category</label>
+      <select class="form-select" name="category">
+        <option value="">All categories</option>
+        {% for item in categories %}
+          <option value="{{ item }}" {{ 'selected' if item == category }}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-4 d-flex gap-2">
+      <button class="btn btn-brand flex-grow-1" type="submit">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('content.announcements') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  {% if pagination.items %}
+    <div class="table-responsive">
+      <table class="table table-clean align-middle mb-0">
+        <thead><tr><th>Post</th><th>Category</th><th>Author</th><th>Published</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for post in pagination.items %}
+            <tr>
+              <td>
+                <div class="table-person-text">
+                  <strong>{{ post.title }}</strong>
+                  <small>{{ post.summary or post.body | truncate(70) }}</small>
+                </div>
+              </td>
+              <td><span class="badge text-bg-{{ 'warning' if post.category == 'Event' else ('info' if post.category == 'News' else 'secondary') }}">{{ post.category }}</span></td>
+              <td>{{ post.author.name if post.author else '—' }}</td>
+              <td>
+                <div class="table-person-text">
+                  <strong class="small">{{ post.created_at | datefmt }}</strong>
+                  <small>{{ 'Published' if post.published else 'Draft' }}</small>
+                </div>
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('public.news_detail', slug=post.slug) }}" target="_blank" rel="noopener" title="View"><i class="bi bi-eye"></i></a>
+                  {% if current_user.can_manage %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('content.announcement_edit', post_id=post.id) }}" title="Edit"><i class="bi bi-pencil"></i></a>
+                    <form method="post" action="{{ url_for('content.announcement_delete', post_id=post.id) }}" data-confirm="Delete '{{ post.title }}'?">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ paginate(pagination) }}
+  {% else %}
+    {{ empty_state('bi-megaphone', 'No posts yet', 'Publish news, events and announcements for the school community.') }}
+  {% endif %}
+</div>
+
+{% endblock %}

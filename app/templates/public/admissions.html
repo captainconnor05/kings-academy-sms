@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% from "macros.html" import field %}
+{% block title %}Admissions — {{ school.name }}{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs" aria-label="breadcrumb">
+      <a href="{{ url_for('public.index') }}">Home</a><i class="bi bi-chevron-right"></i><span>Admissions</span>
+    </nav>
+    <div class="row align-items-end g-4">
+      <div class="col-lg-8">
+        <span class="eyebrow eyebrow-light">Admissions {{ current_term.academic_year if current_term else current_year }}</span>
+        <h1>Begin your child's journey with us.</h1>
+        <p>We welcome applications from Creche through JHS 3. Our admissions process is simple,
+          personal and designed to help your family feel at home.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a class="btn btn-gold btn-lg" href="#apply"><i class="bi bi-pencil-square me-2"></i>Apply online</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-heading text-center">
+      <span class="eyebrow">How it works</span>
+      <h2 class="section-title">Four simple steps to joining {{ school.short_name }}.</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card"><span class="step-number">01</span><h4>Enquire</h4><p>Submit the online form or visit the school office to speak with our admissions team.</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card"><span class="step-number">02</span><h4>Visit</h4><p>Book a campus tour, meet our teachers and see our learning spaces in action.</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card"><span class="step-number">03</span><h4>Apply</h4><p>Complete the application and provide the required documents for your child.</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card"><span class="step-number">04</span><h4>Enrol</h4><p>Accept your offer, complete enrolment and welcome your child to our community.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-6">
+        <span class="eyebrow">What you'll need</span>
+        <h2 class="section-title">Application requirements.</h2>
+        <ul class="check-list">
+          <li><i class="bi bi-check-circle-fill"></i> Completed application form (online or at the office).</li>
+          <li><i class="bi bi-check-circle-fill"></i> Copy of the child's birth certificate.</li>
+          <li><i class="bi bi-check-circle-fill"></i> Two passport-sized photographs.</li>
+          <li><i class="bi bi-check-circle-fill"></i> Previous school report (Primary and JHS applicants).</li>
+          <li><i class="bi bi-check-circle-fill"></i> Parent or guardian contact details and ID.</li>
+        </ul>
+        <div class="info-note mt-4">
+          <i class="bi bi-calendar-week"></i>
+          <div>
+            <strong>Applications are reviewed weekly.</strong>
+            <span>Places are offered subject to availability in the requested class.</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="fee-panel">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <span class="eyebrow">School fees</span>
+              <h3 class="mb-0">{{ current_term.label if current_term else 'Current term' }}</h3>
+            </div>
+            <span class="badge text-bg-success">Per term</span>
+          </div>
+          {% if structures %}
+            <div class="table-responsive">
+              <table class="table table-sm fee-table align-middle mb-0">
+                <thead>
+                  <tr><th>Class</th><th class="text-end">Tuition</th><th class="text-end">Feeding</th><th class="text-end">Total</th></tr>
+                </thead>
+                <tbody>
+                  {% for structure in structures %}
+                    <tr>
+                      <td>{{ structure.school_class.name }}</td>
+                      <td class="text-end">{{ structure.tuition | money }}</td>
+                      <td class="text-end">{{ structure.feeding | money }}</td>
+                      <td class="text-end fw-semibold">{{ structure.total | money }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <p class="small text-muted mt-3 mb-0">Totals shown include tuition, feeding and any extra charges set for the class. Contact the school office for a full breakdown.</p>
+          {% else %}
+            <p class="text-muted mb-0">Fee information for the current term will be published shortly. Please contact the school office.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="apply">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <span class="eyebrow">Apply online</span>
+        <h2 class="section-title">Start your application.</h2>
+        <p class="section-lead">Complete the form and our admissions team will be in touch within
+          two working days. There is no application fee.</p>
+        <div class="contact-mini">
+          <div><i class="bi bi-telephone-fill"></i><span><strong>Call us</strong><a href="tel:{{ school.phone }}">{{ school.phone }}</a>{% if school.phone_alt %} / <a href="tel:{{ school.phone_alt }}">{{ school.phone_alt }}</a>{% endif %}</span></div>
+          <div><i class="bi bi-envelope-fill"></i><span><strong>Email</strong><a href="mailto:{{ school.email }}">{{ school.email }}</a></span></div>
+          <div><i class="bi bi-geo-alt-fill"></i><span><strong>Visit</strong>{{ school.address }}</span></div>
+        </div>
+        <div class="quote-card mt-4">
+          <i class="bi bi-quote"></i>
+          <p>“Every child is a different kind of flower, and all together make this world a beautiful garden.”</p>
+          <span>— Our promise to families</span>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="form-card">
+          <h3 class="mb-1">Admission application</h3>
+          <p class="text-muted mb-4">Fields marked with <span class="text-danger">*</span> are required.</p>
+          <form method="post" class="uppercase-names" action="{{ url_for('public.apply') }}" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-12">{{ field(form.child_name, placeholder="Full name of the child") }}</div>
+              <div class="col-md-6">{{ field(form.date_of_birth) }}</div>
+              <div class="col-md-6">{{ field(form.gender) }}</div>
+              <div class="col-md-12">{{ field(form.level_applied) }}</div>
+              <div class="col-md-6">{{ field(form.guardian_name, placeholder="Parent or guardian") }}</div>
+              <div class="col-md-6">{{ field(form.guardian_phone, placeholder="+233 ...") }}</div>
+              <div class="col-md-12">{{ field(form.guardian_email, placeholder="Email address (optional)") }}</div>
+              <div class="col-md-12">{{ field(form.message, placeholder="Tell us anything we should know about your child") }}</div>
+            </div>
+            <button type="submit" class="btn btn-brand btn-lg w-100 mt-2">
+              <i class="bi bi-send-fill me-2"></i>Submit application
+            </button>
+            <p class="small text-muted text-center mt-3 mb-0">By submitting this form you agree to be contacted about your application.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-heading text-center">
+      <span class="eyebrow">Questions</span>
+      <h2 class="section-title">Frequently asked questions.</h2>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="accordion faq-accordion" id="faq">
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">When should I apply?</button></h3>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faq"><div class="accordion-body">Applications are welcome throughout the year. For the best chance of a place in your preferred class, apply at least one term before your intended start date.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">Is there an entrance assessment?</button></h3>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Learners applying for Primary and JHS may be invited for a short, age-appropriate assessment to help us place them well and plan support.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">Do you offer school transport?</button></h3>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Yes. School transport is available on selected routes. Please contact the school office for routes, availability and fees.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">Can we visit before applying?</button></h3>
+            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Absolutely. We encourage families to book a campus tour. Use the contact page or call the school office to arrange a convenient time.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

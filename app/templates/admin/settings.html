@@ -1,0 +1,193 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import field %}
+{% block title %}Settings — {{ school.name }}{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Settings</h1>
+    <p>{{ 'Update the school profile and manage stored records.' if current_user.can_manage else 'View the school profile and stored record counts.' }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('auth.account') }}"><i class="bi bi-shield-lock me-1"></i>My account</a>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-teal"><i class="bi bi-people-fill"></i></span>
+      <div><span class="stat-label">Learners</span><strong class="stat-value">{{ counts.students }}</strong><small class="stat-trend">Stored records</small></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-navy"><i class="bi bi-calendar-check-fill"></i></span>
+      <div><span class="stat-label">Attendance</span><strong class="stat-value">{{ counts.attendance }}</strong><small class="stat-trend">Daily entries</small></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-gold"><i class="bi bi-bar-chart-fill"></i></span>
+      <div><span class="stat-label">Results</span><strong class="stat-value">{{ counts.results }}</strong><small class="stat-trend">Subject scores</small></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-rose"><i class="bi bi-receipt"></i></span>
+      <div><span class="stat-label">Invoices</span><strong class="stat-value">{{ counts.invoices }}</strong><small class="stat-trend">{{ counts.payments }} payment(s)</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="panel">
+        <h4 class="panel-title"><i class="bi bi-building-gear me-2"></i>School profile</h4>
+        <p class="text-muted small mb-3">These details appear on the public website, portal, invoices and report cards.</p>
+        {% if not current_user.can_manage %}
+          <div class="alert alert-info py-2 small">Read-only view. Only the headmaster or an administrator can update these settings.</div>
+        {% endif %}
+        <fieldset {{ 'disabled' if not current_user.can_manage }}>
+          <div class="row g-3">
+            <div class="col-md-8">{{ field(form.name, placeholder="Kings Academy") }}</div>
+            <div class="col-md-4">{{ field(form.short_name, placeholder="KA") }}</div>
+            <div class="col-md-6">{{ field(form.tagline, placeholder="Creche to JHS 3") }}</div>
+            <div class="col-md-6">{{ field(form.motto, placeholder="Knowledge · Character · Service") }}</div>
+            <div class="col-md-6">{{ field(form.email, placeholder="school@example.com") }}</div>
+            <div class="col-md-6">{{ field(form.currency, placeholder="GH₵") }}</div>
+            <div class="col-md-6">{{ field(form.phone, placeholder="0248 406 340") }}</div>
+            <div class="col-md-6">{{ field(form.phone_alt, placeholder="0200 103 839") }}</div>
+            <div class="col-12">{{ field(form.address, placeholder="Winneba, Central Region, Ghana") }}</div>
+            <div class="col-12">{{ field(form.working_hours, placeholder="Monday - Friday, 7:00am - 4:30pm") }}</div>
+          </div>
+        </fieldset>
+        {% if current_user.can_manage %}
+          <button class="btn btn-brand mt-2" type="submit"><i class="bi bi-save me-1"></i>Save settings</button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel mb-4">
+      <h4 class="panel-title"><i class="bi bi-eye me-2"></i>Current profile</h4>
+      <div class="text-center mb-3">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="{{ school.name }} logo" width="84" height="84">
+      </div>
+      <h5 class="text-center mb-1">{{ school.name }}</h5>
+      <p class="text-center text-muted small mb-3">{{ school.motto }}</p>
+      <div class="profile-detail-list">
+        <div><span>Short name</span><strong>{{ school.short_name }}</strong></div>
+        <div><span>Phone</span><strong>{{ school.phone or '—' }}</strong></div>
+        <div><span>Alternate</span><strong>{{ school.phone_alt or '—' }}</strong></div>
+        <div><span>Email</span><strong>{{ school.email or '—' }}</strong></div>
+        <div><span>Address</span><strong>{{ school.address or '—' }}</strong></div>
+        <div><span>Working hours</span><strong>{{ school.working_hours or '—' }}</strong></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h4 class="panel-title"><i class="bi bi-shield-lock me-2"></i>My account</h4>
+      <p class="text-muted small mb-3">Change your own password and sign-in details from your account page.</p>
+      <a class="btn btn-outline-secondary w-100" href="{{ url_for('auth.account') }}">Open my account</a>
+    </div>
+  </div>
+</div>
+
+{% if current_user.is_admin %}
+<div class="panel mt-4 border border-danger-subtle">
+  <h4 class="panel-title text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Clear data</h4>
+  <p class="text-muted small">These actions permanently delete records and cannot be undone. School settings are kept unless you choose to reset them.</p>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 border-bottom">
+    <div>
+      <strong>Learners</strong>
+      <div class="text-muted small">{{ counts.students }} learner(s), {{ counts.attendance }} attendance, {{ counts.results }} result(s) and {{ counts.invoices }} invoice(s)</div>
+    </div>
+    <form method="post" action="{{ url_for('admin.clear_data', target='students') }}" data-confirm="Delete ALL learner records, together with their attendance, results, invoices and payments? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-danger" type="submit">Clear learners</button>
+    </form>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 border-bottom">
+    <div>
+      <strong>Attendance</strong>
+      <div class="text-muted small">{{ counts.attendance }} record(s) across all classes</div>
+    </div>
+    <form method="post" action="{{ url_for('admin.clear_data', target='attendance') }}" data-confirm="Delete ALL attendance records? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-danger" type="submit">Clear attendance</button>
+    </form>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 border-bottom">
+    <div>
+      <strong>Results</strong>
+      <div class="text-muted small">{{ counts.results }} subject result(s) across all terms</div>
+    </div>
+    <form method="post" action="{{ url_for('admin.clear_data', target='results') }}" data-confirm="Delete ALL results? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-danger" type="submit">Clear results</button>
+    </form>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 border-bottom">
+    <div>
+      <strong>Fees</strong>
+      <div class="text-muted small">{{ counts.fee_structures }} structure(s), {{ counts.invoices }} invoice(s), {{ counts.payments }} payment(s)</div>
+    </div>
+    <form method="post" action="{{ url_for('admin.clear_data', target='fees') }}" data-confirm="Delete ALL fee structures, invoices and payments? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-danger" type="submit">Clear fees</button>
+    </form>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 border-bottom">
+    <div>
+      <strong>Communication &amp; admissions</strong>
+      <div class="text-muted small">{{ counts.announcements }} post(s), {{ counts.applications }} application(s), {{ counts.messages }} message(s), {{ counts.gallery }} image(s)</div>
+    </div>
+    <form method="post" action="{{ url_for('admin.clear_data', target='content') }}" data-confirm="Delete ALL announcements, admission applications, contact messages and gallery images? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-danger" type="submit">Clear content</button>
+    </form>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 border-bottom">
+    <div>
+      <strong>All school records</strong>
+      <div class="text-muted small">Clears learners, attendance, results, fees and communication. Keeps classes, subjects, terms, staff and accounts.</div>
+    </div>
+    <form method="post" action="{{ url_for('admin.clear_data', target='all-records') }}" data-confirm="Delete ALL learner, academic, finance and communication records? Classes, subjects, terms, staff and accounts will be kept. This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-danger" type="submit">Clear all records</button>
+    </form>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3">
+    <div>
+      <strong>Restore demo data</strong>
+      <div class="text-muted small">Rebuilds the database with the original demo learners, staff, results and fees.</div>
+    </div>
+    <form method="post" action="{{ url_for('admin.clear_data', target='demo') }}" data-confirm="Replace EVERYTHING with fresh demo data? All current records will be lost.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-danger" type="submit">Restore demo data</button>
+    </form>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 mt-3 border-top">
+    <div>
+      <strong>Reset school settings</strong>
+      <div class="text-muted small">Revert the school name, contacts and address to the defaults in <code>config.py</code>.</div>
+    </div>
+    <form method="post" action="{{ url_for('admin.clear_data', target='settings') }}" data-confirm="Reset the school profile to the values in config.py?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-secondary" type="submit">Reset settings</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

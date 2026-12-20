@@ -1,0 +1,112 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import field %}
+{% block title %}Invoice — {{ invoice.student.full_name }}{% endblock %}
+{% block page_title %}Invoice{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Invoice #{{ invoice.id }}</h1>
+    <p>{{ invoice.student.full_name }} · {{ invoice.term.label }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('fees.invoices', term_id=invoice.term_id, class_id=invoice.student.class_id) }}"><i class="bi bi-arrow-left me-1"></i>Back to invoices</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-3 border-bottom">
+        <div>
+          <span class="eyebrow mb-1">Billed to</span>
+          <h4 class="mb-1">{{ invoice.student.full_name }}</h4>
+          <p class="text-muted small mb-0">{{ invoice.student.admission_no }} · {{ invoice.student.school_class.name }}</p>
+        </div>
+        <span class="badge text-bg-{{ invoice.status_css }}">{{ invoice.status }}</span>
+      </div>
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong>{{ invoice.amount | money }}</strong><span>Invoice amount</span></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong class="text-success">{{ invoice.amount_paid | money }}</strong><span>Amount paid</span></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong class="text-danger">{{ invoice.balance | money }}</strong><span>Balance</span></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="mini-stat"><strong>{{ invoice.due_date | datefmt }}</strong><span>Due date</span></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 class="panel-title"><i class="bi bi-clock-history me-2"></i>Payment history</h4>
+      {% if payments %}
+        <div class="table-responsive">
+          <table class="table table-clean align-middle mb-0">
+            <thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Recorded by</th><th class="text-end">Amount</th>{% if current_user.can_manage %}<th class="text-end">Actions</th>{% endif %}</tr></thead>
+            <tbody>
+              {% for payment in payments %}
+                <tr>
+                  <td>{{ payment.paid_on | datefmt }}</td>
+                  <td>{{ payment.method }}</td>
+                  <td>{{ payment.reference or '—' }}</td>
+                  <td class="text-muted small">{{ payment.recorded_by.name if payment.recorded_by else '—' }}</td>
+                  <td class="text-end fw-semibold text-success">{{ payment.amount | money }}</td>
+                  {% if current_user.can_manage %}
+                    <td class="text-end">
+                      <div class="d-inline-flex gap-1">
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('fees.payment_edit', payment_id=payment.id) }}" title="Edit payment"><i class="bi bi-pencil"></i></a>
+                        <form method="post" action="{{ url_for('fees.payment_delete', payment_id=payment.id) }}" data-confirm="Delete this payment of {{ payment.amount | money }}? The invoice balance will increase.">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete payment"><i class="bi bi-trash"></i></button>
+                        </form>
+                      </div>
+                    </td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if current_user.can_manage %}
+          <p class="text-muted small mt-3 mb-0">Recorded against the wrong learner? Delete the payment here, then record it on the correct learner's invoice. Payments cannot be corrected to 0.00.</p>
+        {% endif %}
+      {% else %}
+        <p class="text-muted mb-0">No payments have been recorded against this invoice.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    {% if current_user.can_manage and invoice.balance > 0 %}
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="panel">
+          <h4 class="panel-title"><i class="bi bi-cash-coin me-2"></i>Record a payment</h4>
+          <div class="row g-3">
+            <div class="col-12">{{ field(form.amount, placeholder="0.00") }}</div>
+            <div class="col-md-6">{{ field(form.method) }}</div>
+            <div class="col-md-6">{{ field(form.paid_on) }}</div>
+            <div class="col-12">{{ field(form.reference, placeholder="Receipt or reference number") }}</div>
+          </div>
+          <button class="btn btn-brand w-100" type="submit"><i class="bi bi-check2-circle me-1"></i>Record payment</button>
+        </div>
+      </form>
+    {% else %}
+      <div class="panel">
+        <h4 class="panel-title"><i class="bi bi-check2-circle me-2"></i>Invoice status</h4>
+        {% if invoice.balance <= 0 %}
+          <p class="text-muted mb-0">This invoice has been paid in full. No further payments are required.</p>
+        {% else %}
+          <p class="text-muted mb-0">Only the headmaster or an administrator can record payments.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="panel mt-4">
+      <h4 class="panel-title"><i class="bi bi-person-lines-fill me-2"></i>Learner</h4>
+      <div class="profile-detail-list">
+        <div><span>Name</span><strong>{{ invoice.student.full_name }}</strong></div>
+        <div><span>Admission no.</span><strong>{{ invoice.student.admission_no }}</strong></div>
+        <div><span>Class</span><strong>{{ invoice.student.school_class.name }}</strong></div>
+        <div><span>Guardian</span><strong>{{ invoice.student.guardian_name or '—' }}</strong></div>
+      </div>
+      <a class="btn btn-outline-secondary w-100 mt-3" href="{{ url_for('students.profile', student_id=invoice.student.id) }}">Open student profile</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

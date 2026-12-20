@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}About us — {{ school.name }}{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs" aria-label="breadcrumb">
+      <a href="{{ url_for('public.index') }}">Home</a><i class="bi bi-chevron-right"></i><span>About</span>
+    </nav>
+    <div class="row align-items-end g-4">
+      <div class="col-lg-8">
+        <span class="eyebrow eyebrow-light">Our story</span>
+        <h1>A community built on learning, care and character.</h1>
+        <p>{{ school.name }} has been nurturing young minds since 2010, growing from a small
+          neighbourhood school into a thriving basic school serving families from Creche to JHS 3.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <div class="hero-badge">
+          <strong>15+</strong>
+          <span>years of shaping confident learners</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <img src="{{ url_for('static', filename='img/about.svg') }}" alt="Our school community" class="img-fluid rounded-4 shadow-sm">
+      </div>
+      <div class="col-lg-6">
+        <span class="eyebrow">Who we are</span>
+        <h2 class="section-title">A school where every child belongs.</h2>
+        <p class="section-lead">
+          We opened our doors with a simple belief: that a great education begins with
+          relationships. Today, our learners enjoy a broad curriculum, modern facilities
+          and a team of educators who are passionate about helping each child succeed.
+        </p>
+        <p>
+          Our approach balances academic rigour with creativity, wellbeing and service.
+          We celebrate progress, encourage curiosity and build the confidence learners
+          need to flourish in school and beyond.
+        </p>
+        <div class="row g-3 mt-4">
+          <div class="col-sm-6"><div class="mini-stat"><strong>Creche – JHS 3</strong><span>Full basic school journey</span></div></div>
+          <div class="col-sm-6"><div class="mini-stat"><strong>GES aligned</strong><span>National curriculum standards</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="value-card">
+          <span class="value-icon"><i class="bi bi-compass-fill"></i></span>
+          <h3>Our mission</h3>
+          <p>To provide a nurturing, inclusive education that develops confident, curious and responsible learners who are prepared for lifelong success.</p>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="value-card">
+          <span class="value-icon"><i class="bi bi-eye-fill"></i></span>
+          <h3>Our vision</h3>
+          <p>To be a leading basic school known for academic excellence, strong character and a genuine sense of community.</p>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="value-card">
+          <span class="value-icon"><i class="bi bi-gem"></i></span>
+          <h3>Our values</h3>
+          <p><strong>Knowledge</strong> · <strong>Character</strong> · <strong>Service</strong> — the three pillars that guide everything we do.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-heading text-center">
+      <span class="eyebrow">Leadership</span>
+      <h2 class="section-title">Meet the people behind our school.</h2>
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% for member in leadership %}
+        <div class="col-sm-6 col-lg-4">
+          <div class="leader-card">
+            <span class="avatar-initials avatar-lg">{{ member.first_name[0] }}{{ member.last_name[0] }}</span>
+            <h4>{{ member.full_name }}</h4>
+            <span class="leader-role">{{ member.position }}</span>
+            <p>{{ member.qualification or 'Dedicated to helping every learner thrive.' }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-heading text-center">
+      <span class="eyebrow">Our campus</span>
+      <h2 class="section-title">Spaces designed for learning and play.</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4"><div class="facility-card"><i class="bi bi-book"></i><h4>Library</h4><p>A welcoming library with a growing collection of fiction and reference books.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="facility-card"><i class="bi bi-pc-display"></i><h4>ICT lab</h4><p>Computers and digital tools that build future-ready skills from Primary upwards.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="facility-card"><i class="bi bi-thermometer-half"></i><h4>Science lab</h4><p>Practical experiments that bring science to life for Upper Primary and JHS learners.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="facility-card"><i class="bi bi-dribbble"></i><h4>Sports field</h4><p>Space for football, athletics, volleyball and daily physical education.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="facility-card"><i class="bi bi-palette-fill"></i><h4>Creative arts studio</h4><p>Music, drama and visual arts rooms where creativity is celebrated.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="facility-card"><i class="bi bi-cup-hot-fill"></i><h4>Dining &amp; care</h4><p>A clean dining area and a sick bay with trained staff to support learner wellbeing.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container">
+    <div class="cta-inner">
+      <div>
+        <span class="eyebrow eyebrow-light">Come and see</span>
+        <h2>Experience {{ school.short_name }} for yourself.</h2>
+        <p>Book a campus tour and meet our team. We would love to welcome your family.</p>
+      </div>
+      <a class="btn btn-gold btn-lg" href="{{ url_for('public.contact') }}">Book a visit</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Fee collections — {{ school.name }}{% endblock %}
+{% block page_title %}Fee collections{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Fee collections</h1>
+    <p>Payments received today, this week and this month.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('fees.invoices') }}"><i class="bi bi-receipt me-1"></i>Invoices</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('fees.structures') }}"><i class="bi bi-cash-stack me-1"></i>Fee structures</a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-teal"><i class="bi bi-calendar-day"></i></span>
+      <div>
+        <span class="stat-label">Today</span>
+        <strong class="stat-value">{{ today_total | money }}</strong>
+        <small class="stat-trend">{{ payment_count_today }} payment(s) received</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-navy"><i class="bi bi-calendar-week"></i></span>
+      <div>
+        <span class="stat-label">This week</span>
+        <strong class="stat-value">{{ week_total | money }}</strong>
+        <small class="stat-trend">Since {{ week_start | datefmt }}</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-gold"><i class="bi bi-calendar-month"></i></span>
+      <div>
+        <span class="stat-label">This month</span>
+        <strong class="stat-value">{{ month_total | money }}</strong>
+        <small class="stat-trend">Since {{ month_start | datefmt }}</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <span class="stat-card-icon tone-rose"><i class="bi bi-calendar3"></i></span>
+      <div>
+        <span class="stat-label">This year</span>
+        <strong class="stat-value">{{ year_total | money }}</strong>
+        <small class="stat-trend">Total collections this year</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="panel-title mb-1"><i class="bi bi-calendar-day me-2"></i>Daily collections</h4>
+          <p class="text-muted small mb-0">Payments recorded this month.</p>
+        </div>
+        <span class="badge text-bg-light">{{ daily_totals | length }} day(s)</span>
+      </div>
+      {% if daily_totals %}
+        <div class="table-responsive">
+          <table class="table table-clean align-middle mb-0">
+            <thead><tr><th>Date</th><th class="text-center">Payments</th><th class="text-end">Amount collected</th></tr></thead>
+            <tbody>
+              {% for row in daily_totals %}
+                <tr>
+                  <td><strong>{{ row.date | datefmt }}</strong><br><small class="text-muted">{{ row.date.strftime('%A') }}</small></td>
+                  <td class="text-center">{{ row.count }}</td>
+                  <td class="text-end fw-semibold text-success">{{ row.total | money }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {{ empty_state('bi-calendar-x', 'No payments this month', 'Recorded fee payments will appear here.') }}
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="panel-title mb-1"><i class="bi bi-clock-history me-2"></i>Recent payments</h4>
+          <p class="text-muted small mb-0">The latest payments recorded across all invoices.</p>
+        </div>
+      </div>
+      {% if recent_payments %}
+        <div class="table-responsive">
+          <table class="table table-clean align-middle mb-0">
+            <thead><tr><th>Learner</th><th>Term</th><th>Method</th><th>Date</th><th class="text-end">Amount</th></tr></thead>
+            <tbody>
+              {% for payment in recent_payments %}
+                <tr>
+                  <td>
+                    <div class="table-person">
+                      <span class="avatar-initials avatar-sm">{{ payment.invoice.student.first_name[0] }}{{ payment.invoice.student.last_name[0] }}</span>
+                      <div><strong>{{ payment.invoice.student.full_name }}</strong><small>{{ payment.invoice.student.admission_no }}</small></div>
+                    </div>
+                  </td>
+                  <td>{{ payment.invoice.term.label }}</td>
+                  <td>{{ payment.method or 'Cash' }}<br><small class="text-muted">{{ payment.reference or '—' }}</small></td>
+                  <td>{{ payment.paid_on | datefmt }}</td>
+                  <td class="text-end fw-semibold text-success">{{ payment.amount | money }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {{ empty_state('bi-cash-coin', 'No payments yet', 'Payments recorded against invoices will appear here.') }}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel mb-4">
+      <h4 class="panel-title mb-3"><i class="bi bi-pie-chart-fill me-2"></i>This month by method</h4>
+      {% if method_totals %}
+        <div class="profile-detail-list">
+          {% for row in method_totals %}
+            <div><span>{{ row.method }}</span><strong>{{ row.total | money }}</strong></div>
+          {% endfor %}
+          <div><span>Total</span><strong class="text-success">{{ month_total | money }}</strong></div>
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No payments have been recorded this month.</p>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h4 class="panel-title mb-3"><i class="bi bi-info-circle me-2"></i>How this is calculated</h4>
+      <p class="text-muted small mb-0">Totals use the payment date recorded against each invoice. Today is {{ today | datefmt }}. The week begins on Monday, {{ week_start | datefmt }}, and the month begins on {{ month_start | datefmt }}.</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
